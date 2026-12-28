@@ -8,6 +8,7 @@ from khata.data.collate import prompt_batch, to_pixels, training_batch
 from khata.data.dataset import make_example
 from khata.model.backbones import count_params, tiny_lm, tiny_vision
 from khata.model.connector import pixel_shuffle
+from khata.model.generate import generate
 from khata.model.vlm import IGNORE, IMAGE_ID, KhataVLM, build_model
 
 EOS, SIZE = 2, 64
@@ -83,6 +84,53 @@ def test_every_part_gets_a_gradient(model):
     model(**b).backward()
     missing = [n for n, p in model.named_parameters() if p.grad is None or not p.grad.any()]
     assert not missing
+
+
+def test_cache_gives_the_same_answer_as_no_cache(model):
+    # Compare log-probabilities, not only words: a small bug often leaves the top word unchanged.
+    ids, mask, features = prompts(model, [example()])
+    tokens, logps = generate(model, ids, mask, features, eos_id=-1, max_new_tokens=12)
+    embeds = model.embed(ids, features)
+    for token, logp in zip(tokens[0], logps[0]):
+        expected = model.lm(inputs_embeds=embeds).logits[0, -1].log_softmax(-1)
+        assert expected.argmax() == token
+        assert torch.isclose(expected[token], logp, atol=1e-5)
+        embeds = torch.cat([embeds, model.lm.get_input_embeddings()(token.view(1, 1))], dim=1)
+
+
+def test_padding_does_not_change_the_answer(model):
+    rows = [example("Total?"), example("Is this bill correct?", colour="blue")]
+    tokens, logps = generate(model, *prompts(model, rows), eos_id=-1, max_new_tokens=10)
+    for i, row in enumerate(rows):
+        alone, alone_logp = generate(model, *prompts(model, [row]), eos_id=-1, max_new_tokens=10)
+        assert torch.equal(tokens[i], alone[0])
+        assert torch.allclose(logps[i], alone_logp[0], atol=1e-5)
+
+
+def test_nothing_is_written_after_the_end_token(model):
+    ids, mask, features = prompts(model, [example(), example("How many?", colour="blue")])
+    free, _ = generate(model, ids, mask, features, eos_id=-1, max_new_tokens=8)
+    stop = free[0, 2].item()  # pretend the third token of row 0 is the end token
+    out, logp = generate(model, ids, mask, features, eos_id=stop, max_new_tokens=8)
+    first = (out[0] == stop).nonzero()[0].item()
+    assert (out[0, first:] == stop).all()
+    assert (logp[0, first + 1:] == 0).all()
+
+
+def test_can_learn_to_tell_images_apart(model):
+    """Same question, different images: only a model that uses the image can get these right."""
+    rows = [example(response=r, colour=c) for r, c in
+            [("50", "red"), ("7", "blue"), ("123", "white"), ("ok", "black")]]
+    b = training_batch(rows, CharTokenizer(), 4, SIZE)
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
+    for _ in range(150):
+        loss = model(**b)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    out, _ = generate(model, *prompts(model, rows), eos_id=EOS, max_new_tokens=5)
+    text = ["".join(chr(t) for t in row if t != EOS) for row in out.tolist()]
+    assert text == [r["response"] for r in rows]
 
 
 @pytest.mark.weights
