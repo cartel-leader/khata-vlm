@@ -1,9 +1,19 @@
 # KhataVLM
 
-A nano vision-language model that reads Indian bills and checks their arithmetic.
-Work in progress: the data, the answer checker and a baseline are here, the model comes next.
+A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
+Work in progress: the data, a baseline and the model are here, training comes next.
 
 ![Sample bills](docs/sample_bills.png)
+
+## Model
+
+| Part | Parameters | |
+|---|---|---|
+| Vision encoder, SigLIP2-B/16 at 512 px | 86.4M | pretrained |
+| Connector: 2x2 pixel shuffle and one linear layer | 1.8M | trained from random weights |
+| Language model, SmolLM2-135M-Instruct | 134.5M | pretrained |
+
+The image becomes 256 tokens placed before the question in one sequence. See `khata/model/`.
 
 ## Data
 
