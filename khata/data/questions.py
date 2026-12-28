@@ -9,14 +9,15 @@ COMPUTE = ["What should the correct total be?",
 
 def working(bill):
     """The steps a careful person would write, one small sum at a time."""
-    steps = [f"{i.qty}x{money(i.rate)}={money(i.qty * i.rate)}" for i in bill.items]
+    steps = [f"{i.name} {i.qty}x{money(i.rate)}={money(i.qty * i.rate)}" for i in bill.items]
     running = bill.items[0].qty * bill.items[0].rate
     for i in bill.items[1:]:
         steps.append(f"{money(running)}+{money(i.qty * i.rate)}={money(running + i.qty * i.rate)}")
         running += i.qty * i.rate
     if bill.gst:
-        tax = 2 * half_gst(running, bill.gst)
-        steps += [f"GST {bill.gst}%={money(tax)}",
+        half = half_gst(running, bill.gst)
+        tax = 2 * half
+        steps += [f"CGST {bill.gst / 2:g}%={money(half)}", f"{money(half)}+{money(half)}={money(tax)}",
                   f"{money(running)}+{money(tax)}={money(running + tax)}"]
     return steps
 
@@ -29,11 +30,7 @@ def verdict(bill):
 
 
 def ask_read(bill, rng):
-    item = rng.choice(bill.items)
     options = [
-        (f"What is the rate of {item.name}?", money(item.rate)),
-        (f"How many {item.name} were ordered?", str(item.qty)),
-        (f"What amount is printed for {item.name}?", money(item.amount)),
         ("What total is printed on this bill?", money(bill.total)),
         ("What is the subtotal before tax?", money(bill.subtotal)),
         ("What is the bill number?", str(bill.number)),
@@ -42,6 +39,17 @@ def ask_read(bill, rng):
         options.append(("How much CGST is charged?", money(bill.cgst)))
     question, answer = rng.choice(options)
     return question, [], answer
+
+
+def ask_find(bill, rng):
+    """Find one item by its name. The model first copies the whole row, then answers."""
+    i = rng.choice(bill.items)
+    question, answer = rng.choice([
+        (f"What is the rate of {i.name}?", money(i.rate)),
+        (f"How many {i.name} were ordered?", str(i.qty)),
+        (f"What amount is printed for {i.name}?", money(i.amount)),
+    ])
+    return question, [f"{i.name}: qty {i.qty}, rate {money(i.rate)}, amount {money(i.amount)}"], answer
 
 
 def ask_compute(bill, rng):
@@ -56,7 +64,7 @@ def ask_audit(bill, rng):
     return rng.choice(AUDIT), steps, verdict(bill)
 
 
-ASK = {"read": ask_read, "compute": ask_compute, "audit": ask_audit}
+ASK = {"read": ask_read, "find": ask_find, "compute": ask_compute, "audit": ask_audit}
 
 
 def response(steps, answer):

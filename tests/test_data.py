@@ -25,7 +25,8 @@ def test_worked_example_by_hand():
     # 4x220 + 3x40 = 1000, GST 5% = 50, so the right total is 1050.
     bill = Bill("X", 1, "01/01/2026", 5, [Item("A", 4, 22000, 88000), Item("B", 3, 4000, 12000)],
                 100000, 2500, 2500, 110000)
-    assert working(bill) == ["4x220=880", "3x40=120", "880+120=1000", "GST 5%=50", "1000+50=1050"]
+    assert working(bill) == ["A 4x220=880", "B 3x40=120", "880+120=1000", "CGST 2.5%=25",
+                             "25+25=50", "1000+50=1050"]
     assert verdict(bill) == "overcharged by 50"
 
 
@@ -70,8 +71,11 @@ def test_splits_do_not_leak():
     assert not set(v.SHOPS) & set(v.OOD_SHOPS)
     assert not set(v.FONTS) & set(v.OOD_FONTS)
     assert not set(v.LAYOUTS) & set(v.OOD_LAYOUTS)
-    assert max(len(e["bill"].items) for e in examples("train")) == 5
-    assert min(len(e["bill"].items) for e in examples("ood_length")) == 6
+    assert not {w["total"] for w in v.WORDS} & {w["total"] for w in v.OOD_WORDS}
+    assert max(len(e["bill"].items) for e in examples("train")) == 8
+    assert min(len(e["bill"].items) for e in examples("ood_length")) == 9
+    assert max(i.rate for e in examples("train") for i in e["bill"].items) < 100000
+    assert min(i.rate for e in examples("ood_values") for i in e["bill"].items) >= 100000
 
 
 @pytest.mark.parametrize("text", [
@@ -110,6 +114,12 @@ def test_money():
         assert to_paise(money(p)) == p
 
 
+def test_numbers_have_no_easy_pattern():
+    """When every subtotal ended in 0, the model learned to drop the last digit of the others."""
+    last = [str(e["bill"].subtotal // 100)[-1] for e in examples("train")]
+    assert all(last.count(d) / N > 0.02 for d in "0123456789")
+
+
 def test_every_kind_appears():
     assert {e["kind"] for e in examples("train", 200)} == set(KINDS)
 
@@ -134,21 +144,23 @@ def test_real_india_labels_are_whole():
 def test_printed_columns_never_touch(split):
     """Widest numbers, largest font: '937.00' next to '4685.00' must not read as one number."""
     spec, size = SPLITS[split], 21
-    top_rate = (spec["rate"][1] - 1) * 100
+    top_rate = (max(r[1] for r in spec["rates"]) - 1) * 100
     top_total = int((5 * top_rate + 10000) * spec["n_items"][1] * 1.18)
     for layout in spec["layouts"].values():
         def cash(p, layout=layout):
             return money(p, layout["decimals"])
-        widest = {"sno": "8", "qty": "5", "rate": cash(top_rate), "amount": cash(5 * top_rate + 10000)}
+        widest = {"sno": "10", "qty": "5", "rate": cash(top_rate), "amount": cash(5 * top_rate + 10000)}
         for family in spec["fonts"]:
             spans = []
             for name, x, align in layout["columns"]:
                 words = spec["items"] if name == "name" else [widest[name]]
                 cells = [font(family, size).getlength(w) for w in words]
-                width = max([*cells, font(family, size - 1, True).getlength(layout["heads"][name])])
+                heads = [font(family, size - 1, True).getlength(w[name]) for w in spec["words"]]
+                width = max(cells + heads)
                 spans.append((x, x + width) if align == "l" else (x - width, x))
             for (_, end), (start, _) in itertools.pairwise(spans):
-                assert start - end >= 6, (family, layout["heads"])
-            label = max(font(family, size, True).getlength(t) for t in layout["labels"].values())
+                assert start - end >= 6, (family, layout["columns"])
+            label = max(font(family, size, True).getlength(t) for w in spec["words"]
+                        for t in (w["subtotal"], w["total"]))
             number = font(family, size, True).getlength(money(top_total, True))
-            assert spans[-1][1] - number - (layout["summary_x"] + label) >= 6, (family, layout["labels"])
+            assert spans[-1][1] - number - (layout["summary_x"] + label) >= 6, (family, layout["columns"])

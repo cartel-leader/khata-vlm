@@ -52,16 +52,13 @@ def sample_bill(rng, spec, wrong):
     """spec holds the ranges of one split. wrong decides whether a mistake is injected."""
     while True:
         names = rng.sample(spec["items"], rng.randint(*spec["n_items"]))
-        items = []
+        rates, items = rng.choice(spec["rates"]), []
         for name in names:
-            qty, rate = rng.randint(1, 5), rng.randrange(*spec["rate"]) * 100
+            qty, rate = rng.randint(1, 5), rng.randrange(*rates) * 100
             items.append(Item(name, qty, rate, qty * rate))
         bill = Bill(rng.choice(spec["shops"]), rng.randint(100, 9999),
                     f"{rng.randint(1, 28):02d}/{rng.randint(1, 12):02d}/{rng.randint(2023, 2026)}",
                     rng.choice([0, 5, 5, 18]), items)
-        # In training, keep GST free of rounding: 2.5% of a multiple of Rs 10 is exact.
-        if spec["exact_gst"] and bill.true_subtotal % 1000:
-            continue
         fill_printed(bill, rng, wrong)
         if bool(bill.overcharge) == wrong and bill.total > 0:
             return bill

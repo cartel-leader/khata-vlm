@@ -20,7 +20,7 @@ def font(family, size, bold=False):
     return ImageFont.truetype(str(path), size)
 
 
-def draw_bill(bill, layout, family, size):
+def draw_bill(bill, layout, words, family, size):
     paper = Image.new("RGB", (SIZE, SIZE), "white")
     d = ImageDraw.Draw(paper)
     cash = lambda p: money(p, layout["decimals"])
@@ -56,7 +56,7 @@ def draw_bill(bill, layout, family, size):
     rule(y)
     y += 6
     for name, x, align in layout["columns"]:
-        text(x, y, layout["heads"][name], align, bold=True, extra=-1)
+        text(x, y, words[name], align, bold=True, extra=-1)
     y += size + 8
     rule(y)
     y += 6
@@ -75,12 +75,12 @@ def draw_bill(bill, layout, family, size):
     y += 10
 
     x, x_amount = layout["summary_x"], layout["columns"][-1][1]
-    rows = [(layout["labels"]["subtotal"], cash(bill.subtotal), False)]
+    rows = [(words["subtotal"], cash(bill.subtotal), False)]
     if bill.gst:
         half = f"{bill.gst / 2:g}%"
         rows += [(f"CGST {half}", money(bill.cgst, True), False),
                  (f"SGST {half}", money(bill.sgst, True), False)]
-    rows.append((layout["labels"]["total"], cash(bill.total), True))
+    rows.append((words["total"], cash(bill.total), True))
     for label, value, bold in rows:
         text(x, y, label, bold=bold)
         text(x_amount, y, value, "r", bold=bold)

@@ -7,19 +7,19 @@ from khata.data.questions import ASK, response
 from khata.data.render import draw_bill, photograph
 
 TRAIN = {"items": v.ITEMS, "shops": v.SHOPS, "fonts": v.FONTS, "layouts": v.LAYOUTS,
-         "n_items": (2, 5), "rate": (10, 301, 5), "exact_gst": True}
+         "words": v.WORDS, "n_items": (2, 8), "rates": v.RATES}
 
 # Each OOD split changes one thing, so a drop in score has one explanation.
 SPLITS = {
     "train": TRAIN,
     "val": TRAIN,   # looked at during training
     "test": TRAIN,  # looked at once, at the end
-    "ood_length": {**TRAIN, "n_items": (6, 8)},
-    "ood_layout": {**TRAIN, "fonts": v.OOD_FONTS, "layouts": v.OOD_LAYOUTS},
-    "ood_values": {**TRAIN, "items": v.OOD_ITEMS, "shops": v.OOD_SHOPS,
-                   "rate": (301, 1000, 1), "exact_gst": False},
+    "ood_length": {**TRAIN, "n_items": (9, 10)},
+    "ood_layout": {**TRAIN, "fonts": v.OOD_FONTS, "layouts": v.OOD_LAYOUTS, "words": v.OOD_WORDS},
+    "ood_values": {**TRAIN, "items": v.OOD_ITEMS, "shops": v.OOD_SHOPS, "rates": v.OOD_RATES,
+                   "n_items": (2, 5)},
 }
-KINDS, WEIGHTS = ["read", "compute", "audit"], [0.40, 0.25, 0.35]
+KINDS, WEIGHTS = ["read", "find", "compute", "audit"], [0.20, 0.30, 0.20, 0.30]
 
 
 def make_example(split, index, kind=None, with_image=True):
@@ -32,10 +32,10 @@ def make_example(split, index, kind=None, with_image=True):
     question, steps, answer = ASK[kind](bill, rng)
     example = {"id": f"{split}-{index}", "kind": kind, "question": question, "answer": answer,
                "response": response(steps, answer), "bill": bill}
-    layout = rng.choice(sorted(spec["layouts"]))
+    layout, words = rng.choice(sorted(spec["layouts"])), rng.choice(spec["words"])
     family, size = rng.choice(spec["fonts"]), rng.randint(17, 21)
     if with_image:
-        paper = draw_bill(bill, spec["layouts"][layout], family, size)
+        paper = draw_bill(bill, spec["layouts"][layout], words, family, size)
         example["image"] = photograph(paper, rng)
     return {**example, "layout": layout, "font": family}
 

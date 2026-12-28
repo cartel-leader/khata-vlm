@@ -26,7 +26,7 @@ def interval(values, rounds=1000, seed=0):
 def score(records):
     """records: dicts with kind, gold and output (the raw model text)."""
     out = {}
-    for kind in ("read", "compute", "audit"):
+    for kind in ("read", "find", "compute", "audit"):
         rows = [r for r in records if r["kind"] == kind]
         if not rows:
             continue

@@ -12,10 +12,13 @@ mistake in a line amount, the subtotal, the GST or the total.
 
 | Split | Different from training |
 |---|---|
-| `val` | nothing, only new bills |
-| `ood_length` | 6 to 8 items (training has 2 to 5) |
-| `ood_layout` | new template and fonts |
-| `ood_values` | new items, new shops and higher prices |
+| `val`, `test` | nothing, only new bills |
+| `ood_length` | 9 or 10 items (training has 2 to 8) |
+| `ood_layout` | new template, fonts and column headings |
+| `ood_values` | new items, new shops and rates of Rs 1,000 to 2,999 (training stays below 1,000) |
+
+There are four kinds of question: read a printed value, find an item by its name, work out the
+correct total, and audit the bill.
 
 Two small sets of real photos test reading only, on a crop around the final total:
 
