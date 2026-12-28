@@ -15,6 +15,12 @@ Work in progress: the data, a baseline and the model are here, training comes ne
 
 The image becomes 256 tokens placed before the question in one sequence. See `khata/model/`.
 
+## First check: learn 8 bills
+
+Before any long training, `scripts/overfit.py` checks that the model can learn 8 bills perfectly. All
+8 get the same question, so it has to look at the image. After 23 steps (26 seconds on a T4) it
+writes all 8 answers exactly. When the images are swapped, all 8 answers follow the image.
+
 ## Data
 
 Training bills are generated on the fly from a seed, so nothing is stored. Half of them contain one

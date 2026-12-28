@@ -1,0 +1,31 @@
+seed: 0
+
+model:
+  vision: google/siglip2-base-patch16-512
+  lm: HuggingFaceTB/SmolLM2-135M-Instruct
+  image_size: 512
+  shuffle: 2            # 2 -> 256 image tokens, 4 -> 64
+
+train:
+  init: null            # weights file to start from. ** in the path searches all folders
+  resume_from: null     # folder of an earlier run that stopped before the end
+  batch_size: 8         # per GPU
+  accumulate: 1         # small batches per update. With one GPU, 2 gives the same batch as two GPUs
+  connector_steps: 500  # step A: only the connector learns
+  max_steps: 8000
+  warmup_steps: 200
+  lr:                   # the new part takes big steps, the pretrained parts small ones
+    connector: 0.001
+    lm: 0.0001
+    vision: 0.00005
+  clip: 1.0
+  workers: 2            # processes that draw bills, per GPU
+  log_every: 50
+  eval_every: 1000      # also saves
+  max_minutes: 150
+  out_dir: checkpoints/sft
+
+eval:                   # questions per type
+  val: 128
+  test: 400
+  ood: 200
