@@ -1,7 +1,7 @@
 # KhataVLM
 
 A nano vision-language model that reads Indian bills and checks their arithmetic.
-Work in progress: the data and the answer checker are here, the model comes next.
+Work in progress: the data, the answer checker and a baseline are here, the model comes next.
 
 ![Sample bills](docs/sample_bills.png)
 
@@ -30,6 +30,26 @@ Two small sets of real photos test reading only, on a crop around the final tota
   test split, CC BY 4.0.
 
 The photos are not in this repository. `scripts/prepare_real.py` rebuilds both sets.
+
+## Baseline
+
+SmolVLM-256M-Instruct with no training on this task. The ranges are 95% bootstrap intervals.
+
+| Test | n | Accuracy | 95% interval |
+|---|---|---|---|
+| test, read a printed value | 150 | 75% | 68-82% |
+| test, find an item by name | 150 | 51% | 43-59% |
+| test, work out the correct total | 150 | 20% | 14-27% |
+| test, audit (exact verdict and amount) | 150 | 9% | 5-14% |
+| india, read the total | 46 | 61% | 46-76% |
+| cord, read the total | 95 | 80% | 72-88% |
+
+It can read a bill but not check one. Always answering "correct" would score 47% on the same audits.
+Fewer than half of its audit replies contained a verdict that could be scored.
+
+```bash
+uv run python scripts/baseline.py --out outputs/baseline.json
+```
 
 ## Run
 
