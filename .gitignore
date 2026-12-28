@@ -1,0 +1,27 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# secrets
+.env
+kaggle.json
+
+# data, weights, run logs
+/data/
+/checkpoints/
+/outputs/
+wandb/
+*.pt
+*.safetensors
+*.onnx
+
+# personal
+notes/
+.DS_Store
+.vscode/
+.idea/
