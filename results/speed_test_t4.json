@@ -1,0 +1,17 @@
+{
+  "device": "Tesla T4",
+  "gpu_count": 2,
+  "torch": "2.11.0+cu130",
+  "smoke": false,
+  "sft_full_samples_per_s": 8.346,
+  "peak_gb_after_sft_full_samples_per_s": 12.6,
+  "test_took_s": 83.9,
+  "sft_connector_samples_per_s": 11.74,
+  "peak_gb_after_sft_connector_samples_per_s": 9.31,
+  "rollout_s": 10.003,
+  "rollout_tokens_per_s": 767.744,
+  "peak_gb_after_rollout_s": 4.76,
+  "grpo_update_s": 4.082,
+  "grpo_step_s": 18.168,
+  "peak_gb_after_grpo_update_s": 9.51
+}
