@@ -15,7 +15,9 @@ def generate(model, input_ids, attention_mask, image_features, eos_id, max_new_t
     step = {"inputs_embeds": model.embed(input_ids, image_features)}
     position = positions(attention_mask)
     cache, new, new_logp = None, [], []
-    done = torch.zeros(len(input_ids), dtype=torch.bool, device=input_ids.device)
+    n, device = len(input_ids), input_ids.device
+    done = torch.zeros(n, dtype=torch.bool, device=device)
+    rows = torch.arange(n, device=device)  # which prompt each row of the shrinking batch belongs to
 
     for _ in range(max_new_tokens):
         # First pass: the whole prompt. After that only the newest token goes in, because the
@@ -26,14 +28,21 @@ def generate(model, input_ids, attention_mask, image_features, eos_id, max_new_t
         logp = (out.logits[:, -1].float() / (temperature or 1.0)).log_softmax(-1)
         token = logp.argmax(-1) if temperature == 0 else torch.multinomial(logp.exp(), 1).squeeze(1)
         token = token.masked_fill(done, eos_id)
-        new.append(token)
-        new_logp.append(logp.gather(1, token[:, None]).squeeze(1).masked_fill(done, 0.0))
+        chosen = logp.gather(1, token[:, None]).squeeze(1).masked_fill(done, 0.0)
+        new.append(token.new_full((n,), eos_id).index_copy(0, rows, token))
+        new_logp.append(chosen.new_zeros(n).index_copy(0, rows, chosen))
         done |= token == eos_id
         if done.all():
             break
-        step = {"input_ids": token[:, None]}
         position = position[:, -1:] + 1
         attention_mask = torch.cat([attention_mask, attention_mask.new_ones(len(token), 1)], dim=1)
+        if done.sum() * 4 >= len(done):
+            # Short answers end early. Drop their rows, or the GPU keeps working on nothing.
+            keep = (~done).nonzero().squeeze(1)
+            cache.batch_select_indices(keep)
+            token, position, attention_mask = token[keep], position[keep], attention_mask[keep]
+            rows, done = rows[keep], done[keep]
+        step = {"input_ids": token[:, None]}
     return torch.stack(new, dim=1), torch.stack(new_logp, dim=1)
 
 

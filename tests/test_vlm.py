@@ -117,6 +117,22 @@ def test_nothing_is_written_after_the_end_token(model):
     assert (logp[0, first + 1:] == 0).all()
 
 
+def test_dropping_finished_rows_keeps_every_row_on_its_own_prompt(model):
+    """Random answers end at very different times. Recompute each one alone, without a cache."""
+    rows = [example(q, colour=c) for q in ("Total?", "Is this bill correct?")
+            for c in ("red", "blue", "white")] * 2
+    ids, mask, features = prompts(model, rows)
+    tokens, logps = generate(model, ids, mask, features, EOS, max_new_tokens=150, temperature=1.0)
+    lengths = [(row == EOS).nonzero()[0].item() + 1 if (row == EOS).any() else 150 for row in tokens]
+    assert len(set(lengths)) > 4  # otherwise nothing was dropped and this test proves nothing
+    for i, n in enumerate(lengths):
+        embeds = torch.cat([model.embed(ids[i:i + 1], features[i:i + 1])[:, mask[i] == 1],
+                            model.lm.get_input_embeddings()(tokens[i:i + 1, :n])], dim=1)
+        logp = model.lm(inputs_embeds=embeds).logits[0, -n - 1:-1].log_softmax(-1)
+        assert torch.allclose(logp.gather(1, tokens[i, :n, None])[:, 0], logps[i, :n], atol=1e-5)
+        assert (tokens[i, n:] == EOS).all() and (logps[i, n:] == 0).all()
+
+
 def test_can_learn_to_tell_images_apart(model):
     """Same question, different images: only a model that uses the image can get these right."""
     rows = [example(response=r, colour=c) for r, c in
