@@ -1,7 +1,8 @@
 # KhataVLM
 
 A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
-Work in progress: the data, a baseline and the model are here, training comes next.
+Work in progress: the data, a baseline, the model and supervised training are here. A comparison with
+GRPO (reinforcement learning) comes next.
 
 ![Sample bills](docs/sample_bills.png)
 
@@ -67,12 +68,43 @@ Fewer than half of its audit replies contained a verdict that could be scored.
 uv run python scripts/baseline.py --out outputs/baseline.json
 ```
 
+## Supervised training
+
+The model sees a bill, a question and the right answer with its working. For the first 500 steps only
+the connector learns, because it starts from random weights. Then all parts learn, with smaller steps for
+the pretrained ones. See `khata/train/sft.py`.
+
+**Run 1** (128,000 bills) did sums well but could not look up an item by its name: 84 of 184 right,
+where picking a random row gives 39%. The first bills had little variety. The new ones vary
+more, every line of the working starts with the item name, and single items are asked for more often.
+
+**Run 2** (80,000 of the new bills, 98 minutes on two T4 GPUs) started from the weights of run 1:
+
+| Test | Read | Find | Total | Audit |
+|---|---|---|---|---|
+| test | 99.0% | 99.5% | 90.8% | 89.0% |
+| ood_length, 9 or 10 items | 95.5% | 73.5% | 2.0% | 2.5% |
+| ood_layout, unseen layout | 54.0% | 79.0% | 32.0% | 27.5% |
+| ood_values, new items and prices | 54.5% | 36.0% | 1.5% | 2.0% |
+| india, real photos | 17.4% | | | |
+| cord, real photos | 0.0% | | | |
+
+400 questions per type on test, 200 on the harder sets. On familiar bills every remaining mistake in a
+total or an audit is a calculation slip. On the harder sets the model treats the limits of its training
+data as rules: it writes the right number of rows on only 53 of 400 longer bills, and drops a digit
+from prices above 999. Real photos are far below SmolVLM (61% and 80%).
+
+All numbers are in `results/sft_run1.json` and `results/sft_run2.json`.
+
 ## Run
 
 ```bash
 uv sync
 uv run pytest -m "not weights"
 uv run python scripts/preview.py train 12 preview.png
+uv run python scripts/train_sft.py                                          # one GPU
+uv run torchrun --nproc_per_node 2 scripts/train_sft.py                     # two GPUs
+GPUS=2 scripts/kaggle_run.sh scripts/train_sft.py khata-sft 10800           # on Kaggle
 ```
 
 Fonts in `khata/assets/fonts` are under the SIL Open Font License, included next to them.
