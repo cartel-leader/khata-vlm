@@ -1,0 +1,68 @@
+"""Let the model answer every question of a test set, then score the answers."""
+import json
+import time
+
+import torch
+from torch.utils.data import DataLoader
+
+from khata.data.collate import prompt_batch
+from khata.data.dataset import KINDS, Bills
+from khata.data.real import load_real, rupiah
+from khata.dist import gather
+from khata.eval.metrics import score
+from khata.model.generate import decode, generate
+
+
+@torch.no_grad()
+def answer_all(model, tokenizer, dataset, n, device, rank=0, world=1, batch_size=64, workers=2,
+               max_new_tokens=480, size=512):
+    """Each GPU answers its share. Returns one record per question."""
+    rows = []
+    loader = DataLoader(dataset, batch_size, sampler=range(n)[rank::world], collate_fn=list,
+                        num_workers=workers)
+    for examples in loader:
+        batch = prompt_batch(examples, tokenizer, model.image_tokens, size)
+        batch = {k: v.to(device) for k, v in batch.items()}
+        with torch.autocast(device.type, torch.float16, enabled=device.type == "cuda"):
+            tokens, _ = generate(model, batch["input_ids"], batch["attention_mask"],
+                                 model.encode_images(batch["pixels"]), tokenizer.eos_token_id,
+                                 max_new_tokens)
+        rows += [{"id": e["id"], "kind": e["kind"], "question": e["question"], "gold": e["answer"],
+                  "output": t} for e, t in zip(examples, decode(tokens, tokenizer))]
+    return gather(rows)
+
+
+def evaluate_split(model, tokenizer, split, n, device, **kw):
+    """n questions of each type. One type at a time, so short answers do not wait for long ones."""
+    records = [r for kind in KINDS
+               for r in answer_all(model, tokenizer, Bills(split, kind), n, device, **kw)]
+    return score(records), records
+
+
+def evaluate_real(model, tokenizer, name, root, device, **kw):
+    examples = load_real(name, root)
+    records = answer_all(model, tokenizer, examples, len(examples), device, **kw)
+    if name == "cord":
+        records = [{**r, "output": rupiah(r["output"])} for r in records]
+    return score(records), records
+
+
+def evaluate_all(model, tokenizer, counts, real, out, device, rank=0, **kw):
+    """Score every test set. Call this once, at the end of a run."""
+    results = {}
+    for name in ("test", "ood_length", "ood_layout", "ood_values", "india", "cord"):
+        start = time.perf_counter()
+        if name in ("india", "cord"):
+            if not (real / name).exists():
+                continue
+            scores, records = evaluate_real(model, tokenizer, name, real, device, rank=rank, **kw)
+        else:
+            n = counts["test" if name == "test" else "ood"]
+            scores, records = evaluate_split(model, tokenizer, name, n, device, rank=rank, **kw)
+        results[name] = scores
+        if rank == 0:
+            print(name, round(time.perf_counter() - start), "s", json.dumps(scores), flush=True)
+            # Saved after every set, so a crash does not lose the earlier ones.
+            (out / "final.json").write_text(json.dumps(results, indent=2))
+            (out / f"answers_{name}.jsonl").write_text("\n".join(json.dumps(r) for r in records))
+    return results
