@@ -1,0 +1,800 @@
+{
+ "config": "configs/grpo.yaml with kinds=[compute, audit], 16 bills x 8 answers, 150 steps",
+ "started_from": "weights at step 2250 of SFT run 2",
+ "gpu": "one T4 per run, about 128 minutes of training each",
+ "note": "Step size chosen on the validation bills. Trained on sums only, the 3e-4 run answers 'find' questions with the total of the bill. SFT continued from the same weights for 2,750 more steps (about 54 minutes on two T4s) is in sft_run2.json.",
+ "before": {
+  "test": {
+   "read": {
+    "n": 400,
+    "accuracy": 0.94,
+    "ci95": [
+     0.915,
+     0.9625
+    ],
+    "valid": 1.0
+   },
+   "find": {
+    "n": 400,
+    "accuracy": 0.965,
+    "ci95": [
+     0.9475,
+     0.98
+    ],
+    "valid": 1.0
+   },
+   "compute": {
+    "n": 400,
+    "accuracy": 0.675,
+    "ci95": [
+     0.63,
+     0.72
+    ],
+    "valid": 1.0
+   },
+   "audit": {
+    "n": 400,
+    "accuracy": 0.6675,
+    "ci95": [
+     0.6225,
+     0.7125
+    ],
+    "valid": 1.0,
+    "verdict_f1": 0.8139867493179797
+   }
+  },
+  "ood_length": {
+   "read": {
+    "n": 200,
+    "accuracy": 0.895,
+    "ci95": [
+     0.85,
+     0.94
+    ],
+    "valid": 1.0
+   },
+   "find": {
+    "n": 200,
+    "accuracy": 0.695,
+    "ci95": [
+     0.63,
+     0.755
+    ],
+    "valid": 1.0
+   },
+   "compute": {
+    "n": 200,
+    "accuracy": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "valid": 1.0
+   },
+   "audit": {
+    "n": 200,
+    "accuracy": 0.005,
+    "ci95": [
+     0.0,
+     0.015
+    ],
+    "valid": 1.0,
+    "verdict_f1": 0.21890993984017237
+   }
+  },
+  "ood_layout": {
+   "read": {
+    "n": 200,
+    "accuracy": 0.525,
+    "ci95": [
+     0.455,
+     0.59
+    ],
+    "valid": 1.0
+   },
+   "find": {
+    "n": 200,
+    "accuracy": 0.76,
+    "ci95": [
+     0.7,
+     0.82
+    ],
+    "valid": 1.0
+   },
+   "compute": {
+    "n": 200,
+    "accuracy": 0.24,
+    "ci95": [
+     0.185,
+     0.305
+    ],
+    "valid": 1.0
+   },
+   "audit": {
+    "n": 200,
+    "accuracy": 0.205,
+    "ci95": [
+     0.15,
+     0.265
+    ],
+    "valid": 1.0,
+    "verdict_f1": 0.4395687043371089
+   }
+  },
+  "ood_values": {
+   "read": {
+    "n": 200,
+    "accuracy": 0.705,
+    "ci95": [
+     0.645,
+     0.77
+    ],
+    "valid": 1.0
+   },
+   "find": {
+    "n": 200,
+    "accuracy": 0.39,
+    "ci95": [
+     0.325,
+     0.455
+    ],
+    "valid": 1.0
+   },
+   "compute": {
+    "n": 200,
+    "accuracy": 0.01,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "valid": 1.0
+   },
+   "audit": {
+    "n": 200,
+    "accuracy": 0.015,
+    "ci95": [
+     0.0,
+     0.035
+    ],
+    "valid": 1.0,
+    "verdict_f1": 0.29168835675863264
+   }
+  },
+  "india": {
+   "read": {
+    "n": 46,
+    "accuracy": 0.10869565217391304,
+    "ci95": [
+     0.021739130434782608,
+     0.1956521739130435
+    ],
+    "valid": 1.0
+   }
+  },
+  "cord": {
+   "read": {
+    "n": 95,
+    "accuracy": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "valid": 1.0
+   }
+  }
+ },
+ "lr_0.0003": {
+  "train_minutes": 125.96,
+  "val": [
+   {
+    "step": 30,
+    "read": 0.9453,
+    "find": 1.0,
+    "compute": 0.7266,
+    "audit": 0.7422,
+    "verdict_f1": 0.8715
+   },
+   {
+    "step": 60,
+    "read": 0.9375,
+    "find": 1.0,
+    "compute": 0.7109,
+    "audit": 0.6875,
+    "verdict_f1": 0.8424
+   },
+   {
+    "step": 90,
+    "read": 0.9375,
+    "find": 0.8828,
+    "compute": 0.7422,
+    "audit": 0.7422,
+    "verdict_f1": 0.8862
+   },
+   {
+    "step": 120,
+    "read": 0.9453,
+    "find": 0.875,
+    "compute": 0.7422,
+    "audit": 0.7266,
+    "verdict_f1": 0.8594
+   },
+   {
+    "step": 150,
+    "read": 0.9375,
+    "find": 0.8594,
+    "compute": 0.7422,
+    "audit": 0.7344,
+    "verdict_f1": 0.8655
+   }
+  ],
+  "train_mean_of_15_steps": [
+   {
+    "step": 15,
+    "reward": 0.6838,
+    "compute": 0.674,
+    "audit": 0.6094,
+    "wasted_groups": 0.4958,
+    "kl": 0.0017
+   },
+   {
+    "step": 30,
+    "reward": 0.752,
+    "compute": 0.7354,
+    "audit": 0.7031,
+    "wasted_groups": 0.675,
+    "kl": 0.003
+   },
+   {
+    "step": 45,
+    "reward": 0.7256,
+    "compute": 0.701,
+    "audit": 0.6719,
+    "wasted_groups": 0.6417,
+    "kl": 0.0059
+   },
+   {
+    "step": 60,
+    "reward": 0.733,
+    "compute": 0.7156,
+    "audit": 0.6708,
+    "wasted_groups": 0.6458,
+    "kl": 0.0028
+   },
+   {
+    "step": 75,
+    "reward": 0.7467,
+    "compute": 0.7125,
+    "audit": 0.7052,
+    "wasted_groups": 0.6792,
+    "kl": 0.005
+   },
+   {
+    "step": 90,
+    "reward": 0.7745,
+    "compute": 0.7479,
+    "audit": 0.7375,
+    "wasted_groups": 0.6833,
+    "kl": 0.0057
+   },
+   {
+    "step": 105,
+    "reward": 0.7729,
+    "compute": 0.7115,
+    "audit": 0.7687,
+    "wasted_groups": 0.65,
+    "kl": 0.0055
+   },
+   {
+    "step": 120,
+    "reward": 0.7712,
+    "compute": 0.749,
+    "audit": 0.7229,
+    "wasted_groups": 0.75,
+    "kl": 0.0048
+   },
+   {
+    "step": 135,
+    "reward": 0.7765,
+    "compute": 0.7406,
+    "audit": 0.7479,
+    "wasted_groups": 0.6792,
+    "kl": 0.0039
+   },
+   {
+    "step": 150,
+    "reward": 0.7475,
+    "compute": 0.7812,
+    "audit": 0.6396,
+    "wasted_groups": 0.6375,
+    "kl": 0.0044
+   }
+  ],
+  "final": {
+   "test": {
+    "read": {
+     "n": 400,
+     "accuracy": 0.95,
+     "ci95": [
+      0.9275,
+      0.97
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 400,
+     "accuracy": 0.835,
+     "ci95": [
+      0.795,
+      0.87
+     ],
+     "valid": 0.995
+    },
+    "compute": {
+     "n": 400,
+     "accuracy": 0.7525,
+     "ci95": [
+      0.71,
+      0.7925
+     ],
+     "valid": 1.0
+    },
+    "audit": {
+     "n": 400,
+     "accuracy": 0.7575,
+     "ci95": [
+      0.7175,
+      0.7975
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.8732452213868808
+    }
+   },
+   "ood_length": {
+    "read": {
+     "n": 200,
+     "accuracy": 0.905,
+     "ci95": [
+      0.86,
+      0.945
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 200,
+     "accuracy": 0.605,
+     "ci95": [
+      0.535,
+      0.675
+     ],
+     "valid": 1.0
+    },
+    "compute": {
+     "n": 200,
+     "accuracy": 0.005,
+     "ci95": [
+      0.0,
+      0.015
+     ],
+     "valid": 1.0
+    },
+    "audit": {
+     "n": 200,
+     "accuracy": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.28349944629014395
+    }
+   },
+   "ood_layout": {
+    "read": {
+     "n": 200,
+     "accuracy": 0.565,
+     "ci95": [
+      0.495,
+      0.64
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 200,
+     "accuracy": 0.685,
+     "ci95": [
+      0.62,
+      0.75
+     ],
+     "valid": 1.0
+    },
+    "compute": {
+     "n": 200,
+     "accuracy": 0.215,
+     "ci95": [
+      0.16,
+      0.27
+     ],
+     "valid": 1.0
+    },
+    "audit": {
+     "n": 200,
+     "accuracy": 0.205,
+     "ci95": [
+      0.15,
+      0.265
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.4322074535902048
+    }
+   },
+   "ood_values": {
+    "read": {
+     "n": 200,
+     "accuracy": 0.73,
+     "ci95": [
+      0.665,
+      0.79
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 200,
+     "accuracy": 0.245,
+     "ci95": [
+      0.185,
+      0.31
+     ],
+     "valid": 0.995
+    },
+    "compute": {
+     "n": 200,
+     "accuracy": 0.005,
+     "ci95": [
+      0.0,
+      0.015
+     ],
+     "valid": 1.0
+    },
+    "audit": {
+     "n": 200,
+     "accuracy": 0.015,
+     "ci95": [
+      0.0,
+      0.035
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.31787196670294215
+    }
+   },
+   "india": {
+    "read": {
+     "n": 46,
+     "accuracy": 0.13043478260869565,
+     "ci95": [
+      0.043478260869565216,
+      0.2391304347826087
+     ],
+     "valid": 1.0
+    }
+   },
+   "cord": {
+    "read": {
+     "n": 95,
+     "accuracy": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "valid": 1.0
+    }
+   }
+  }
+ },
+ "lr_0.001": {
+  "train_minutes": 130.22,
+  "val": [
+   {
+    "step": 30,
+    "read": 0.9375,
+    "find": 0.9922,
+    "compute": 0.6797,
+    "audit": 0.6641,
+    "verdict_f1": 0.8526
+   },
+   {
+    "step": 60,
+    "read": 0.9375,
+    "find": 0.9922,
+    "compute": 0.6641,
+    "audit": 0.6406,
+    "verdict_f1": 0.847
+   },
+   {
+    "step": 90,
+    "read": 0.9453,
+    "find": 1.0,
+    "compute": 0.5,
+    "audit": 0.5,
+    "verdict_f1": 0.7576
+   },
+   {
+    "step": 120,
+    "read": 0.9531,
+    "find": 1.0,
+    "compute": 0.6797,
+    "audit": 0.6484,
+    "verdict_f1": 0.8431
+   },
+   {
+    "step": 150,
+    "read": 0.9531,
+    "find": 1.0,
+    "compute": 0.6953,
+    "audit": 0.6641,
+    "verdict_f1": 0.8428
+   }
+  ],
+  "train_mean_of_15_steps": [
+   {
+    "step": 15,
+    "reward": 0.6779,
+    "compute": 0.6708,
+    "audit": 0.5969,
+    "wasted_groups": 0.4667,
+    "kl": 0.0037
+   },
+   {
+    "step": 30,
+    "reward": 0.682,
+    "compute": 0.6646,
+    "audit": 0.6104,
+    "wasted_groups": 0.4667,
+    "kl": 0.0088
+   },
+   {
+    "step": 45,
+    "reward": 0.6075,
+    "compute": 0.5354,
+    "audit": 0.5719,
+    "wasted_groups": 0.5333,
+    "kl": 0.0203
+   },
+   {
+    "step": 60,
+    "reward": 0.6925,
+    "compute": 0.6635,
+    "audit": 0.6344,
+    "wasted_groups": 0.525,
+    "kl": 0.0075
+   },
+   {
+    "step": 75,
+    "reward": 0.5945,
+    "compute": 0.5448,
+    "audit": 0.5229,
+    "wasted_groups": 0.5625,
+    "kl": 0.0378
+   },
+   {
+    "step": 90,
+    "reward": 0.4517,
+    "compute": 0.324,
+    "audit": 0.4312,
+    "wasted_groups": 0.625,
+    "kl": 0.0661
+   },
+   {
+    "step": 105,
+    "reward": 0.6129,
+    "compute": 0.5438,
+    "audit": 0.5719,
+    "wasted_groups": 0.5208,
+    "kl": 0.02
+   },
+   {
+    "step": 120,
+    "reward": 0.6594,
+    "compute": 0.6219,
+    "audit": 0.5938,
+    "wasted_groups": 0.5917,
+    "kl": 0.017
+   },
+   {
+    "step": 135,
+    "reward": 0.715,
+    "compute": 0.6604,
+    "audit": 0.6875,
+    "wasted_groups": 0.625,
+    "kl": 0.0114
+   },
+   {
+    "step": 150,
+    "reward": 0.7067,
+    "compute": 0.7438,
+    "audit": 0.5802,
+    "wasted_groups": 0.6208,
+    "kl": 0.0138
+   }
+  ],
+  "final": {
+   "test": {
+    "read": {
+     "n": 400,
+     "accuracy": 0.955,
+     "ci95": [
+      0.9325,
+      0.975
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 400,
+     "accuracy": 0.965,
+     "ci95": [
+      0.945,
+      0.9825
+     ],
+     "valid": 1.0
+    },
+    "compute": {
+     "n": 400,
+     "accuracy": 0.74,
+     "ci95": [
+      0.6975,
+      0.7825
+     ],
+     "valid": 1.0
+    },
+    "audit": {
+     "n": 400,
+     "accuracy": 0.705,
+     "ci95": [
+      0.6625,
+      0.7475
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.8525587489049077
+    }
+   },
+   "ood_length": {
+    "read": {
+     "n": 200,
+     "accuracy": 0.88,
+     "ci95": [
+      0.83,
+      0.92
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 200,
+     "accuracy": 0.665,
+     "ci95": [
+      0.6,
+      0.725
+     ],
+     "valid": 1.0
+    },
+    "compute": {
+     "n": 200,
+     "accuracy": 0.005,
+     "ci95": [
+      0.0,
+      0.015
+     ],
+     "valid": 0.995
+    },
+    "audit": {
+     "n": 200,
+     "accuracy": 0.005,
+     "ci95": [
+      0.0,
+      0.015
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.2620469932297889
+    }
+   },
+   "ood_layout": {
+    "read": {
+     "n": 200,
+     "accuracy": 0.515,
+     "ci95": [
+      0.445,
+      0.585
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 200,
+     "accuracy": 0.75,
+     "ci95": [
+      0.69,
+      0.805
+     ],
+     "valid": 1.0
+    },
+    "compute": {
+     "n": 200,
+     "accuracy": 0.235,
+     "ci95": [
+      0.18,
+      0.295
+     ],
+     "valid": 1.0
+    },
+    "audit": {
+     "n": 200,
+     "accuracy": 0.185,
+     "ci95": [
+      0.135,
+      0.245
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.4264080384416184
+    }
+   },
+   "ood_values": {
+    "read": {
+     "n": 200,
+     "accuracy": 0.58,
+     "ci95": [
+      0.51,
+      0.645
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 200,
+     "accuracy": 0.24,
+     "ci95": [
+      0.18,
+      0.3
+     ],
+     "valid": 1.0
+    },
+    "compute": {
+     "n": 200,
+     "accuracy": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "valid": 1.0
+    },
+    "audit": {
+     "n": 200,
+     "accuracy": 0.08,
+     "ci95": [
+      0.045,
+      0.115
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.3682505254983867
+    }
+   },
+   "india": {
+    "read": {
+     "n": 46,
+     "accuracy": 0.17391304347826086,
+     "ci95": [
+      0.06521739130434782,
+      0.30434782608695654
+     ],
+     "valid": 1.0
+    }
+   },
+   "cord": {
+    "read": {
+     "n": 95,
+     "accuracy": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "valid": 1.0
+    }
+   }
+  }
+ }
+}

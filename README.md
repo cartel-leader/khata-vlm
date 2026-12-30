@@ -1,8 +1,8 @@
 # KhataVLM
 
 A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
-Work in progress: the data, a baseline, the model and supervised training are here. A comparison with
-GRPO (reinforcement learning) comes next.
+Work in progress: the data, a baseline, the model, supervised training and GRPO (reinforcement learning)
+are here. A fair comparison of the training methods comes next.
 
 ![Sample bills](docs/sample_bills.png)
 
