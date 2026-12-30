@@ -1,0 +1,37 @@
+seed: 0
+
+model:
+  vision: google/siglip2-base-patch16-512
+  lm: HuggingFaceTB/SmolLM2-135M-Instruct
+  image_size: 512
+  shuffle: 2
+
+train:
+  init: null            # weights to start from. ** in the path searches all folders
+  # With sums only, the model forgot how to look up a single item. See results/grpo_first_run.json.
+  kinds: [compute, audit, compute, audit, find]
+  bills: 16             # per step
+  group: 8              # answers per bill
+  temperature: 1.0
+  max_new_tokens: 400   # the longest right answer has about 370
+  lora_rank: 16
+  lora_alpha: 32
+  lr: 0.0003
+  warmup_steps: 10
+  epochs: 2             # updates from the same answers
+  micro_batch: 8        # answers per backward pass
+  clip: 0.2
+  beta: 0.04            # strength of the pull towards the starting model
+  normalize: true       # divide the advantage by the spread of the group
+  max_grad: 1.0
+  workers: 2
+  max_steps: 150
+  eval_every: 30        # also saves
+  sample_every: 10
+  max_minutes: 120
+  out_dir: checkpoints/grpo
+
+eval:                   # questions per type
+  val: 128
+  test: 400
+  ood: 200
