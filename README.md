@@ -1,8 +1,8 @@
 # KhataVLM
 
 A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
-Work in progress: the data, a baseline, the model, supervised training and GRPO (reinforcement learning)
-are here. A fair comparison of the training methods comes next.
+Work in progress: the data, a baseline, the model, supervised training and a fair comparison of GRPO
+(reinforcement learning) with simpler methods are here. Wider bills and real photos come next.
 
 ![Sample bills](docs/sample_bills.png)
 
@@ -96,6 +96,29 @@ from prices above 999. Real photos are far below SmolVLM (61% and 80%).
 
 All numbers are in `results/sft_run1.json` and `results/sft_run2.json`.
 
+## Does GRPO help?
+
+All methods start from the same half-trained model and get the same 2,400 bills, 150 steps and LoRA
+layers. Only the lesson differs. Sums are totals and audits together, 800 questions, mean of two seeds:
+
+| Method | What it learns from | Sums | Find | Training on one T4 |
+|---|---|---|---|---|
+| start | | 67.1% | 96.5% | |
+| rejection | its own right answers | 74.3% | 93.9% | 129 min |
+| GRPO | a score for each of 8 answers | 74.6% | 97.1% | 113 min |
+| worked solutions (SFT) | the full correct working | 77.9% | 98.2% | 18 min |
+
+![Accuracy per method](docs/comparison.png)
+
+GRPO works: 7.5 points better than the start (95% interval 5.3 to 9.8) without seeing the solutions of these bills.
+But when the solutions exist, copying them is 3.3 points better (1.9 to 4.7) and six times faster.
+Simply training longer on many more bills gives 89.9%. On the harder sets every method stays within 4 points of the start.
+
+An early GRPO run on sums alone got better at sums and forgot how to look up one item (96.5% to 83.5%),
+so the runs above mix in some of those questions.
+
+All numbers are in `results/comparison.json`, the reasons for wrong sums in `results/errors.json`.
+
 ## Run
 
 ```bash
@@ -104,6 +127,7 @@ uv run pytest -m "not weights"
 uv run python scripts/preview.py train 12 preview.png
 uv run python scripts/train_sft.py                                          # one GPU
 uv run torchrun --nproc_per_node 2 scripts/train_sft.py                     # two GPUs
+uv run python scripts/train_grpo.py train.init=weights.pt                    # GRPO, one GPU
 GPUS=2 scripts/kaggle_run.sh scripts/train_sft.py khata-sft 10800           # on Kaggle
 ```
 
