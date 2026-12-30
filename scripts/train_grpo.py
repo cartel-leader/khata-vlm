@@ -1,6 +1,7 @@
 """Improve an SFT model with GRPO, then score it on every test set.
 
 python scripts/train_grpo.py train.init=checkpoints/sft/weights_002250.pt
+train.method=rejection and train.method=gold run the two baselines on the same bills.
 Any setting in configs/grpo.yaml can be changed with key=value.
 """
 import json
@@ -16,8 +17,10 @@ from khata.dist import setup
 from khata.eval.run_eval import evaluate_all, evaluate_split
 from khata.model.lora import merge_lora
 from khata.model.vlm import build_model
+from khata.train.baselines import Gold, Rejection
 from khata.train.grpo import GRPOTrainer, Questions
 
+TRAINERS = {"grpo": GRPOTrainer, "rejection": Rejection, "gold": Gold}
 ROOT = Path(os.environ.get("KHATA_ROOT", Path(__file__).resolve().parent.parent))
 
 
@@ -36,7 +39,7 @@ def main():
             "verdict_f1": round(scores["audit"]["verdict_f1"], 4)}
 
     questions = Questions(train["kinds"], cfg["seed"])
-    trainer = GRPOTrainer(model, tokenizer, train, device, questions, evaluate=evaluate)
+    trainer = TRAINERS[train["method"]](model, tokenizer, train, device, questions, evaluate=evaluate)
     (trainer.out / "config.json").write_text(json.dumps(cfg, indent=2))
     step = trainer.fit()
     if device.type == "cuda":

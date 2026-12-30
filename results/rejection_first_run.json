@@ -1,0 +1,367 @@
+{
+ "note": "First version of the rejection baseline. It copied each distinct right text once, which favours rare answers. The model drifted to short guesses and fell apart. The fixed version copies every right sample and is the one in comparison.json.",
+ "seeds": [
+  {
+   "test": {
+    "read": {
+     "n": 400,
+     "accuracy": 0.8075,
+     "ci95": [
+      0.7725,
+      0.845
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 400,
+     "accuracy": 0.93,
+     "ci95": [
+      0.9025,
+      0.955
+     ],
+     "valid": 1.0
+    },
+    "compute": {
+     "n": 400,
+     "accuracy": 0.1625,
+     "ci95": [
+      0.1275,
+      0.2
+     ],
+     "valid": 0.9975
+    },
+    "audit": {
+     "n": 400,
+     "accuracy": 0.4875,
+     "ci95": [
+      0.4375,
+      0.535
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.2184873949579832
+    }
+   },
+   "val": [
+    {
+     "step": 30,
+     "read": 0.8203,
+     "find": 0.8203,
+     "compute": 0.6562,
+     "audit": 0.6406,
+     "verdict_f1": 0.7924
+    },
+    {
+     "step": 60,
+     "read": 0.7656,
+     "find": 0.9609,
+     "compute": 0.7344,
+     "audit": 0.7188,
+     "verdict_f1": 0.8617
+    },
+    {
+     "step": 90,
+     "read": 0.7422,
+     "find": 0.9531,
+     "compute": 0.25,
+     "audit": 0.4688,
+     "verdict_f1": 0.3677
+    },
+    {
+     "step": 120,
+     "read": 0.8125,
+     "find": 0.9609,
+     "compute": 0.1641,
+     "audit": 0.4453,
+     "verdict_f1": 0.2054
+    },
+    {
+     "step": 150,
+     "read": 0.7969,
+     "find": 0.9609,
+     "compute": 0.1641,
+     "audit": 0.4453,
+     "verdict_f1": 0.2054
+    }
+   ],
+   "train": [
+    {
+     "step": 1,
+     "copied": 13,
+     "nll": 0.00213,
+     "tokens": 174.6
+    },
+    {
+     "step": 11,
+     "copied": 15,
+     "nll": 0.01415,
+     "tokens": 167.5
+    },
+    {
+     "step": 21,
+     "copied": 18,
+     "nll": 0.00713,
+     "tokens": 191.7
+    },
+    {
+     "step": 31,
+     "copied": 21,
+     "nll": 0.02775,
+     "tokens": 159.9
+    },
+    {
+     "step": 41,
+     "copied": 23,
+     "nll": 0.0574,
+     "tokens": 183.3
+    },
+    {
+     "step": 51,
+     "copied": 34,
+     "nll": 0.0486,
+     "tokens": 177.4
+    },
+    {
+     "step": 61,
+     "copied": 44,
+     "nll": 0.07259,
+     "tokens": 180.1
+    },
+    {
+     "step": 71,
+     "copied": 64,
+     "nll": 0.0813,
+     "tokens": 197.3
+    },
+    {
+     "step": 81,
+     "copied": 86,
+     "nll": 0.0913,
+     "tokens": 147.0
+    },
+    {
+     "step": 91,
+     "copied": 47,
+     "nll": 0.21295,
+     "tokens": 89.3
+    },
+    {
+     "step": 101,
+     "copied": 49,
+     "nll": 0.23859,
+     "tokens": 41.9
+    },
+    {
+     "step": 111,
+     "copied": 53,
+     "nll": 0.20038,
+     "tokens": 38.0
+    },
+    {
+     "step": 121,
+     "copied": 47,
+     "nll": 0.18363,
+     "tokens": 36.9
+    },
+    {
+     "step": 131,
+     "copied": 46,
+     "nll": 0.24052,
+     "tokens": 36.9
+    },
+    {
+     "step": 141,
+     "copied": 54,
+     "nll": 0.24135,
+     "tokens": 37.7
+    },
+    {
+     "step": 150,
+     "copied": 39,
+     "nll": 0.24617,
+     "tokens": 37.1
+    }
+   ]
+  },
+  {
+   "test": {
+    "read": {
+     "n": 400,
+     "accuracy": 0.9125,
+     "ci95": [
+      0.885,
+      0.9375
+     ],
+     "valid": 1.0
+    },
+    "find": {
+     "n": 400,
+     "accuracy": 0.8225,
+     "ci95": [
+      0.785,
+      0.86
+     ],
+     "valid": 0.9925
+    },
+    "compute": {
+     "n": 400,
+     "accuracy": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "valid": 0.9475
+    },
+    "audit": {
+     "n": 400,
+     "accuracy": 0.4875,
+     "ci95": [
+      0.4375,
+      0.535
+     ],
+     "valid": 1.0,
+     "verdict_f1": 0.2184873949579832
+    }
+   },
+   "val": [
+    {
+     "step": 30,
+     "read": 0.8594,
+     "find": 0.9297,
+     "compute": 0.6094,
+     "audit": 0.6172,
+     "verdict_f1": 0.7447
+    },
+    {
+     "step": 60,
+     "read": 0.9141,
+     "find": 0.9453,
+     "compute": 0.6406,
+     "audit": 0.6641,
+     "verdict_f1": 0.8021
+    },
+    {
+     "step": 90,
+     "read": 0.9219,
+     "find": 0.9531,
+     "compute": 0.625,
+     "audit": 0.6641,
+     "verdict_f1": 0.7743
+    },
+    {
+     "step": 120,
+     "read": 0.9219,
+     "find": 0.8516,
+     "compute": 0.0,
+     "audit": 0.4453,
+     "verdict_f1": 0.2054
+    },
+    {
+     "step": 150,
+     "read": 0.9297,
+     "find": 0.8672,
+     "compute": 0.0,
+     "audit": 0.4453,
+     "verdict_f1": 0.2054
+    }
+   ],
+   "train": [
+    {
+     "step": 1,
+     "copied": 20,
+     "nll": 0.00817,
+     "tokens": 171.4
+    },
+    {
+     "step": 11,
+     "copied": 14,
+     "nll": 0.00504,
+     "tokens": 186.5
+    },
+    {
+     "step": 21,
+     "copied": 16,
+     "nll": 0.00447,
+     "tokens": 188.7
+    },
+    {
+     "step": 31,
+     "copied": 20,
+     "nll": 0.01338,
+     "tokens": 178.5
+    },
+    {
+     "step": 41,
+     "copied": 33,
+     "nll": 0.02451,
+     "tokens": 167.7
+    },
+    {
+     "step": 51,
+     "copied": 31,
+     "nll": 0.03788,
+     "tokens": 167.6
+    },
+    {
+     "step": 61,
+     "copied": 46,
+     "nll": 0.04751,
+     "tokens": 172.1
+    },
+    {
+     "step": 71,
+     "copied": 62,
+     "nll": 0.05505,
+     "tokens": 197.2
+    },
+    {
+     "step": 81,
+     "copied": 65,
+     "nll": 0.05817,
+     "tokens": 163.7
+    },
+    {
+     "step": 91,
+     "copied": 80,
+     "nll": 0.07973,
+     "tokens": 163.2
+    },
+    {
+     "step": 101,
+     "copied": 60,
+     "nll": 0.11768,
+     "tokens": 115.8
+    },
+    {
+     "step": 111,
+     "copied": 33,
+     "nll": 0.18477,
+     "tokens": 38.2
+    },
+    {
+     "step": 121,
+     "copied": 34,
+     "nll": 0.21033,
+     "tokens": 41.6
+    },
+    {
+     "step": 131,
+     "copied": 44,
+     "nll": 0.21577,
+     "tokens": 36.8
+    },
+    {
+     "step": 141,
+     "copied": 45,
+     "nll": 0.20995,
+     "tokens": 38.7
+    },
+    {
+     "step": 150,
+     "copied": 44,
+     "nll": 0.19003,
+     "tokens": 36.2
+    }
+   ]
+  }
+ ]
+}

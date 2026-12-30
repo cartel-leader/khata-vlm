@@ -7,6 +7,7 @@ model:
   shuffle: 2
 
 train:
+  method: grpo          # or rejection (copy your own right answers) or gold (copy the solution)
   init: null            # weights to start from. ** in the path searches all folders
   # With sums only, the model forgot how to look up a single item. See results/grpo_first_run.json.
   kinds: [compute, audit, compute, audit, find]
