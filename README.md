@@ -2,7 +2,8 @@
 
 A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
 Work in progress: the data, a baseline, the model, supervised training and a fair comparison of GRPO
-(reinforcement learning) with simpler methods and a second round on wider bills are here. Real photos come next.
+(reinforcement learning) with simpler methods, a second round on wider bills and a third on real photos are here.
+A comparison with more training methods comes next.
 
 ![Sample bills](docs/sample_bills.png)
 
@@ -162,10 +163,38 @@ two T4 GPUs) fixed that. Scores are the share of right totals and audits.
 The limit moved, it did not disappear: 9 to 10 items and 4-digit prices are now inside the training range,
 and the model drops a digit again at 6 digits.
 
-**Real photos stay weak:** 22% of totals read on 46 Indian bills and 0% on 95 CORD receipts, against 61% and
-80% for SmolVLM. One seed. SmolVLM answered 75 or 150 questions per type, our models 150 to 400.
+One seed. SmolVLM answered 75 or 150 questions per type, our models 150 to 400.
 
 All numbers are in `results/wide_bills.json`, the reasons for wrong sums in `results/wide_errors.json`.
+
+## Real photos
+
+Generated bills were not enough: the second-round model read the total on 22% of real Indian bills and on
+0% of CORD receipts. So the third round mixes 35% real photos, 20% generated close-ups of invoice totals and 45%
+generated bills (64,000 examples, 82 minutes on two T4 GPUs). Each test was scored once, after training.
+
+| Real photos, right totals | Before | After (95% interval) | SmolVLM-256M |
+|---|---|---|---|
+| india, 46 | 21.7% | **65.2%** (52 to 78) | 60.9% |
+| pharmacy, 30 | 43.3% | **86.7%** (73 to 97) | 93.3% |
+| cord, 95 | 0.0% | **86.3%** (79 to 93) | 80.0% |
+| sroie, 141 | 3.5% | **85.1%** (79 to 91) | 52.5% |
+
+It is clearly better than SmolVLM on SROIE. On the other three the difference can be luck. Totals and audits
+on familiar generated bills stayed the same (92.0% before, 91.2% after). Two hard sets lost a little: 13 to 14 items
+(14.7% to 10.0%) and finding names never seen in training (73.3% to 64.7%).
+
+**What still fails.** The model reads the rupee sign as a digit: ₹17142 became 31742. It gets 7 of 15 Indian bills
+with the sign right, and 23 of 31 without it. Long numbers sometimes lose a digit.
+
+**Limits.**
+- The model gets a square crop that contains the total, not the full page. SmolVLM got the same crops.
+- The 46 Indian bills come from one shop, and I had looked at them before making the close-ups.
+- The CORD and SROIE tests are the same kind of receipts as in training.
+- Only reading the total was tested on real photos. Auditing them was not. One run, one seed.
+- Pharmacy labels: two OCR programs, then every total checked by eye. 126 of 134 invoices were kept.
+
+All numbers are in `results/real_photos.json` and `results/real_photos_smolvlm.json`.
 
 ## Run
 

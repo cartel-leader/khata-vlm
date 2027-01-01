@@ -1,0 +1,36 @@
+{
+ "about": "Right totals by the sign printed directly before the total. [photos model, SmolVLM, asked]",
+ "sroie": {
+  "none": [
+   98,
+   62,
+   110
+  ],
+  "RM": [
+   20,
+   6,
+   25
+  ],
+  "$": [
+   2,
+   6,
+   6
+  ]
+ },
+ "india": {
+  "rupee sign": [
+   7,
+   10,
+   15
+  ],
+  "other": [
+   23,
+   18,
+   31
+  ]
+ },
+ "wrong answers with one false extra digit, most of them with another digit lost": {
+  "in front": 10,
+  "at the end": 2
+ }
+}

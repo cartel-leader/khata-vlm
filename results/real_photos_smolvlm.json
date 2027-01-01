@@ -1,0 +1,219 @@
+{
+ "methods": {
+  "smolvlm": {
+   "scores": {
+    "india": {
+     "read": {
+      "n": 46,
+      "accuracy": 0.6087,
+      "seeds": [
+       0.6087
+      ],
+      "ci95": [
+       0.4565,
+       0.7609
+      ]
+     }
+    },
+    "cord": {
+     "read": {
+      "n": 95,
+      "accuracy": 0.8,
+      "seeds": [
+       0.8
+      ],
+      "ci95": [
+       0.7158,
+       0.8842
+      ]
+     }
+    },
+    "sroie": {
+     "read": {
+      "n": 141,
+      "accuracy": 0.5248,
+      "seeds": [
+       0.5248
+      ],
+      "ci95": [
+       0.4397,
+       0.6099
+      ]
+     }
+    },
+    "pharmacy": {
+     "read": {
+      "n": 30,
+      "accuracy": 0.9333,
+      "seeds": [
+       0.9333
+      ],
+      "ci95": [
+       0.8333,
+       1.0
+      ]
+     }
+    }
+   },
+   "val": [
+    []
+   ],
+   "train_minutes": []
+  },
+  "photos": {
+   "scores": {
+    "india": {
+     "read": {
+      "n": 46,
+      "accuracy": 0.6522,
+      "seeds": [
+       0.6522
+      ],
+      "ci95": [
+       0.5217,
+       0.7826
+      ]
+     }
+    },
+    "cord": {
+     "read": {
+      "n": 95,
+      "accuracy": 0.8632,
+      "seeds": [
+       0.8632
+      ],
+      "ci95": [
+       0.7895,
+       0.9263
+      ]
+     }
+    },
+    "sroie": {
+     "read": {
+      "n": 141,
+      "accuracy": 0.8511,
+      "seeds": [
+       0.8511
+      ],
+      "ci95": [
+       0.7943,
+       0.9078
+      ]
+     }
+    },
+    "pharmacy": {
+     "read": {
+      "n": 30,
+      "accuracy": 0.8667,
+      "seeds": [
+       0.8667
+      ],
+      "ci95": [
+       0.7333,
+       0.9667
+      ]
+     }
+    }
+   },
+   "val": [
+    [
+     {
+      "step": 1000,
+      "bills": 16000,
+      "read": 0.9375,
+      "find": 0.8958,
+      "compute": 0.3542,
+      "audit": 0.25,
+      "verdict_f1": 0.4436,
+      "cord": 0.7,
+      "pharmacy": 0.6667,
+      "sroie": 0.6833,
+      "summary": 0.8125
+     },
+     {
+      "step": 2000,
+      "bills": 32000,
+      "read": 0.9167,
+      "find": 0.9167,
+      "compute": 0.6667,
+      "audit": 0.6458,
+      "verdict_f1": 0.7928,
+      "cord": 0.7833,
+      "pharmacy": 0.8333,
+      "sroie": 0.8333,
+      "summary": 0.8281
+     },
+     {
+      "step": 3000,
+      "bills": 48000,
+      "read": 0.9583,
+      "find": 0.9375,
+      "compute": 0.75,
+      "audit": 0.6875,
+      "verdict_f1": 0.7668,
+      "cord": 0.8833,
+      "pharmacy": 0.8333,
+      "sroie": 0.85,
+      "summary": 0.9375
+     },
+     {
+      "step": 4000,
+      "bills": 64000,
+      "read": 1.0,
+      "find": 0.9375,
+      "compute": 0.8542,
+      "audit": 0.7708,
+      "verdict_f1": 0.828,
+      "cord": 0.9167,
+      "pharmacy": 0.8333,
+      "sroie": 0.8833,
+      "summary": 0.9688
+     }
+    ]
+   ],
+   "train_minutes": [
+    81.75
+   ]
+  }
+ },
+ "minus_smolvlm": {
+  "photos": {
+   "india": {
+    "read": {
+     "gap": 0.0435,
+     "ci95": [
+      -0.1087,
+      0.1957
+     ]
+    }
+   },
+   "cord": {
+    "read": {
+     "gap": 0.0632,
+     "ci95": [
+      -0.0211,
+      0.1474
+     ]
+    }
+   },
+   "sroie": {
+    "read": {
+     "gap": 0.3262,
+     "ci95": [
+      0.2199,
+      0.4326
+     ]
+    }
+   },
+   "pharmacy": {
+    "read": {
+     "gap": -0.0667,
+     "ci95": [
+      -0.2333,
+      0.1
+     ]
+    }
+   }
+  }
+ }
+}
