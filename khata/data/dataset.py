@@ -2,6 +2,7 @@
 import random
 
 from khata.data import vocab as v
+from khata.data import wide as w
 from khata.data.bill import sample_bill
 from khata.data.questions import ASK, response
 from khata.data.render import draw_bill, photograph
@@ -19,12 +20,28 @@ SPLITS = {
     "ood_values": {**TRAIN, "items": v.OOD_ITEMS, "shops": v.OOD_SHOPS, "rates": v.OOD_RATES,
                    "n_items": (2, 5)},
 }
+
+# The wider bills of the second round. A third of the training bills stay as they were, so the model
+# does not forget them. The far splits go one step beyond the wide ones, again in one way each.
+WIDE = {"name": w.train_name, "shops": v.SHOPS, "fonts": w.FONTS, "orders": w.ORDERS, "words": v.WORDS,
+        "n_items": (2, 12), "digits": (2, 5)}
+SPLITS |= {
+    "train_wide": {**WIDE, "first_round": 1 / 3},
+    "val_wide": {**WIDE, "first_round": 1 / 3},
+    "test_wide": WIDE,
+    "far_length": {**WIDE, "n_items": (13, 14)},
+    "far_names": {**WIDE, "name": w.far_name},
+    "far_prices": {**WIDE, "digits": (6, 6)},
+    "far_layout": {**WIDE, "fonts": w.FAR_FONTS, "orders": w.FAR_ORDERS, "words": w.FAR_WORDS},
+}
 KINDS, WEIGHTS = ["read", "find", "compute", "audit"], [0.20, 0.30, 0.20, 0.30]
 
 
 def make_example(split, index, kind=None, with_image=True):
     spec = SPLITS[split]
     rng = random.Random(f"{split}-{index}")
+    if "first_round" in spec and rng.random() < spec["first_round"]:
+        spec = TRAIN
     kind = kind or rng.choices(KINDS, WEIGHTS)[0]
     # Half of the bills are wrong for every question type. Otherwise "copy the printed total"
     # would solve compute, and "always say correct" would solve audit.
@@ -32,12 +49,17 @@ def make_example(split, index, kind=None, with_image=True):
     question, steps, answer = ASK[kind](bill, rng)
     example = {"id": f"{split}-{index}", "kind": kind, "question": question, "answer": answer,
                "response": response(steps, answer), "bill": bill}
-    layout, words = rng.choice(sorted(spec["layouts"])), rng.choice(spec["words"])
-    family, size = rng.choice(spec["fonts"]), rng.randint(17, 21)
+    if "orders" in spec:
+        layout, words = w.random_layout(rng, spec), w.random_words(rng, spec)
+        name = "-".join(layout["order"])
+        family, size = rng.choice(spec["fonts"]), rng.randint(15, 21)
+    else:
+        name, words = rng.choice(sorted(spec["layouts"])), rng.choice(spec["words"])
+        layout = spec["layouts"][name]
+        family, size = rng.choice(spec["fonts"]), rng.randint(17, 21)
     if with_image:
-        paper = draw_bill(bill, spec["layouts"][layout], words, family, size)
-        example["image"] = photograph(paper, rng)
-    return {**example, "layout": layout, "font": family}
+        example["image"] = photograph(draw_bill(bill, layout, words, family, size), rng)
+    return {**example, "layout": name, "font": family}
 
 
 class Bills:

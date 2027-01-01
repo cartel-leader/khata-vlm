@@ -140,7 +140,7 @@ def test_real_india_labels_are_whole():
         assert x1 - x0 == y1 - y0 and min(r["box"]) >= 0 and to_paise(r["total"])
 
 
-@pytest.mark.parametrize("split", SPLITS)
+@pytest.mark.parametrize("split", [s for s in SPLITS if "layouts" in SPLITS[s]])
 def test_printed_columns_never_touch(split):
     """Widest numbers, largest font: '937.00' next to '4685.00' must not read as one number."""
     spec, size = SPLITS[split], 21

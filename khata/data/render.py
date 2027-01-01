@@ -20,7 +20,38 @@ def font(family, size, bold=False):
     return ImageFont.truetype(str(path), size)
 
 
+def row_cells(bill, layout):
+    return [{"sno": n, "name": i.name, "qty": i.qty, "rate": money(i.rate, layout["decimals"]),
+             "amount": money(i.amount, layout["decimals"])} for n, i in enumerate(bill.items, 1)]
+
+
+def fit(bill, layout, words, family, size, left=26, right=SIZE - 26, gap=9):
+    """For a layout without fixed positions: the largest size up to `size` where all columns and
+    rows have room, and where the columns go. The spare width is shared out by layout["gaps"]."""
+    rows = row_cells(bill, layout)
+    while True:
+        widths = [max([font(family, size - 1, True).getlength(words[c])]
+                      + [font(family, size).getlength(str(r[c])) for r in rows]) for c in layout["order"]]
+        shares = layout["gaps"][:len(widths) - 1]
+        spare = right - left - sum(widths) - gap * len(shares)
+        height = SIZE - 7 * (size + 8) - 60  # what heading, summary and lines leave for the rows
+        if size == 12 or (spare >= 0 and height / len(rows) >= size + 3):
+            break
+        size -= 1
+    columns, x = [], left
+    for c, width, share in zip(layout["order"], widths, [*shares, 0], strict=True):
+        columns.append((c, x, "l") if c in ("sno", "name") else (c, x + width, "r"))
+        x += width + gap + spare * share / sum(shares)
+    # The summary label must not run into its number.
+    label = max(font(family, size, True).getlength(words[k]) for k in ("subtotal", "total"))
+    number = font(family, size, True).getlength(money(max(bill.total, bill.subtotal), True))
+    summary_x = max(left, min(layout["summary_x"], columns[-1][1] - number - label - 2 * gap))
+    return size, {**layout, "columns": columns, "summary_x": summary_x}
+
+
 def draw_bill(bill, layout, words, family, size):
+    if "order" in layout:
+        size, layout = fit(bill, layout, words, family, size)
     paper = Image.new("RGB", (SIZE, SIZE), "white")
     d = ImageDraw.Draw(paper)
     cash = lambda p: money(p, layout["decimals"])
@@ -62,9 +93,7 @@ def draw_bill(bill, layout, words, family, size):
     y += 6
     # Rows shrink a little when there are many items, so everything stays on the paper.
     step = min(size + 11, (SIZE - y - 4 * (size + 8) - 24) // len(bill.items))
-    for n, item in enumerate(bill.items, 1):
-        cells = {"sno": n, "name": item.name, "qty": item.qty, "rate": cash(item.rate),
-                 "amount": cash(item.amount)}
+    for cells in row_cells(bill, layout):
         for name, x, align in layout["columns"]:
             text(x, y, cells[name], align)
         y += step

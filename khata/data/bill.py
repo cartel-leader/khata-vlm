@@ -1,6 +1,8 @@
 """A bill as numbers. All money is in integer paise, so arithmetic is exact."""
 from dataclasses import dataclass, field
 
+from khata.data.wide import pick_items
+
 
 @dataclass
 class Item:
@@ -51,11 +53,17 @@ def money(paise, decimals=False):
 def sample_bill(rng, spec, wrong):
     """spec holds the ranges of one split. wrong decides whether a mistake is injected."""
     while True:
-        names = rng.sample(spec["items"], rng.randint(*spec["n_items"]))
-        rates, items = rng.choice(spec["rates"]), []
-        for name in names:
-            qty, rate = rng.randint(1, 5), rng.randrange(*rates) * 100
-            items.append(Item(name, qty, rate, qty * rate))
+        items = []
+        if "digits" in spec:
+            for name, rupees in pick_items(rng, spec):
+                qty, rate = rng.randint(1, 5), rupees * 100
+                items.append(Item(name, qty, rate, qty * rate))
+        else:
+            names = rng.sample(spec["items"], rng.randint(*spec["n_items"]))
+            rates = rng.choice(spec["rates"])
+            for name in names:
+                qty, rate = rng.randint(1, 5), rng.randrange(*rates) * 100
+                items.append(Item(name, qty, rate, qty * rate))
         bill = Bill(rng.choice(spec["shops"]), rng.randint(100, 9999),
                     f"{rng.randint(1, 28):02d}/{rng.randint(1, 12):02d}/{rng.randint(2023, 2026)}",
                     rng.choice([0, 5, 5, 18]), items)

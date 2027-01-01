@@ -34,6 +34,18 @@ mistake in a line amount, the subtotal, the GST or the total.
 | `ood_layout` | new template, fonts and column headings |
 | `ood_values` | new items, new shops and rates of Rs 1,000 to 2,999 (training stays below 1,000) |
 
+A second, wider kind of bill (`train_wide`) has 2 to 12 items, prices of 2 to 5 digits, thousands of item names
+and random column orders and headings. A third of its bills stay as they were, so the model does not forget them.
+Its test sets go beyond it in one way each:
+
+| Split | Different from the wider training bills |
+|---|---|
+| `val_wide`, `test_wide` | nothing, only new bills |
+| `far_length` | 13 or 14 items |
+| `far_names` | 40 item names that training never uses, not even one word of them |
+| `far_prices` | prices of 6 digits |
+| `far_layout` | new column orders, fonts and headings |
+
 There are four kinds of question: read a printed value, find an item by its name, work out the
 correct total, and audit the bill.
 
@@ -131,4 +143,4 @@ uv run python scripts/train_grpo.py train.init=weights.pt                    # G
 GPUS=2 scripts/kaggle_run.sh scripts/train_sft.py khata-sft 10800           # on Kaggle
 ```
 
-Fonts in `khata/assets/fonts` are under the SIL Open Font License, included next to them.
+The fonts in `khata/assets/fonts` come with their own open licences, included next to them.
