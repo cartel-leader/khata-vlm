@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader
 from khata.checkpoint import load_latest, save_checkpoint, save_weights
 from khata.data.collate import training_batch
 from khata.data.dataset import Bills
+from khata.data.mix import Mixed
 from khata.dist import total, wait
 from khata.model.vlm import IGNORE
 
@@ -59,7 +60,9 @@ class Trainer:
         numbers = range(first_step * per_step, c["max_steps"] * per_step)[self.rank::self.world]
         collate = partial(training_batch, tokenizer=self.tokenizer,
                           image_tokens=self.model.image_tokens, size=self.size)
-        return iter(DataLoader(Bills(c.get("split", "train")), c["batch_size"], sampler=numbers, collate_fn=collate,
+        split = c.get("split", "train")
+        data = Mixed(c["photos"], split, c["real"], c["summary"]) if c.get("photos") else Bills(split)
+        return iter(DataLoader(data, c["batch_size"], sampler=numbers, collate_fn=collate,
                                num_workers=c["workers"], pin_memory=self.device.type == "cuda"))
 
     def wrap(self, step):

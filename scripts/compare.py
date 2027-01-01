@@ -8,11 +8,11 @@ import json
 import sys
 from pathlib import Path
 
+from khata.data.real import SETS
 from khata.eval.compare import GROUPS, difference, load_hits, summary
 
-PHOTOS = ("india", "cord")
 SPLITS = ("test", "ood_length", "ood_layout", "ood_values", "test_wide", "far_length", "far_names",
-          "far_prices", "far_layout", *PHOTOS)
+          "far_prices", "far_layout", *SETS)
 
 
 def read_lines(path):
@@ -36,14 +36,16 @@ def main():
             "train_minutes": [t[-1]["minutes"] for t in train if t]}
         if name != base:
             results[f"minus_{base}"][name] = {
-                s: {g: difference(hits[name][s], hits[base][s], GROUPS[g]) for g in ("find", "sums")}
-                for s in splits if s not in PHOTOS}
+                s: {g: difference(hits[name][s], hits[base][s], GROUPS[g])
+                    for g in (("read",) if s in SETS else ("find", "sums"))}
+                for s in splits}
     out.write_text(json.dumps(results, indent=1))
 
     for s in splits:
-        print(f"\n{s:12}" + "".join(f"{g:>9}" for g in GROUPS) + f"   sums minus {base}")
+        what = "read" if s in SETS else "sums"
+        print(f"\n{s:12}" + "".join(f"{g:>9}" for g in GROUPS) + f"   {what} minus {base}")
         for name, m in results["methods"].items():
-            scores, gap = m["scores"][s], results[f"minus_{base}"].get(name, {}).get(s, {}).get("sums", "")
+            scores, gap = m["scores"][s], results[f"minus_{base}"].get(name, {}).get(s, {}).get(what, "")
             cells = [f"{scores[g]['accuracy']:9.1%}" if g in scores else " " * 9 for g in GROUPS]
             print(f"{name:12}" + "".join(cells), " ", gap)
 

@@ -16,7 +16,7 @@ import torch
 from khata.checkpoint import load_weights
 from khata.config import find, load_config
 from khata.dist import setup
-from khata.eval.run_eval import evaluate_all, evaluate_split
+from khata.eval.run_eval import evaluate_all, evaluate_photos, evaluate_split
 from khata.model.vlm import build_model
 from khata.train.sft import Trainer
 
@@ -28,7 +28,8 @@ def main():
     path = args.pop(0) if args and args[0].endswith(".yaml") else "configs/sft.yaml"
     cfg = load_config(ROOT / path, args)
     train = cfg["train"]
-    train["init"], train["resume_from"] = find(train["init"]), find(train["resume_from"])
+    for name in ("init", "resume_from", "photos"):
+        train[name] = find(train.get(name))
     rank, world, device = setup()
     model, tokenizer = build_model({**cfg["model"], "seed": cfg["seed"]})
     if train["init"]:
@@ -38,8 +39,12 @@ def main():
         ev = cfg["eval"]
         scores, _ = evaluate_split(model, tokenizer, ev.get("split", "val"), ev["val"], device, rank=rank,
                                    world=world, max_new_tokens=ev.get("max_new_tokens", 480))
-        return {kind: round(s["accuracy"], 4) for kind, s in scores.items()} | {
+        result = {kind: round(s["accuracy"], 4) for kind, s in scores.items()} | {
             "verdict_f1": round(scores["audit"]["verdict_f1"], 4)}
+        if train["photos"]:
+            result |= evaluate_photos(model, tokenizer, train["photos"], device, rank=rank, world=world,
+                                      max_new_tokens=40)
+        return result
 
     trainer = Trainer(model, tokenizer, train, device, rank, world, evaluate)
     if rank == 0:

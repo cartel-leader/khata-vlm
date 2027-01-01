@@ -1,14 +1,18 @@
 """Real photos: labels, crops, and no test photo in training."""
+import io
 import json
 import random
+import re
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 from PIL import Image
 
-from khata.data.photos import NEXT_TO, pairs, plain, random_crop, same_receipt
+from khata.data.mix import Mixed, validation
+from khata.data.photos import NEXT_TO, Photos, pairs, plain, random_crop, same_receipt
 from khata.data.real import QUESTION
 from khata.data.summary import ROWS, amounts, draw_summary, rupees, summary_example
 from khata.eval.checker import check
@@ -111,3 +115,41 @@ def test_summary_questions_have_one_right_answer():
         assert e["image"].size == (512, 512) and check(e["response"], "read", e["answer"])["correct"]
         values = {NEXT_TO.format(label): value for label, value in rows} | {QUESTION: total}
         assert e["answer"] == rupees(abs(values[e["question"]]), False).removesuffix(".00")
+
+
+@pytest.fixture
+def photo_file(tmp_path):
+    photos = []
+    for i in range(12):
+        file = io.BytesIO()
+        Image.new("RGB", (500, 900), (i * 20, 90, 90)).save(file, "JPEG")
+        photos.append({"source": ("cord", "sroie", "pharmacy")[i % 3], "use": "val" if i < 3 else "train",
+                       "unit": 450, "jpeg": torch.frombuffer(bytearray(file.getvalue()), dtype=torch.uint8),
+                       "asks": [(QUESTION, str(100 + i), [200, 400, 280, 425]),
+                                (NEXT_TO.format("CASH"), str(200 + i), [200, 500, 280, 525])]})
+    torch.save(photos, tmp_path / "photos.pt")
+    return tmp_path / "photos.pt"
+
+
+def test_validation_photos_are_never_trained_on(photo_file):
+    held_out = {r["answer"] for r in validation(photo_file, 4) if r["source"] != "summary"}
+    assert held_out == {"100", "101", "102"}
+    rng = random.Random(0)
+    photos = Photos(photo_file)
+    trained = {photos.example(rng)["answer"] for _ in range(300)}
+    assert not trained & {"100", "101", "102", "200", "201", "202"} and len(trained) == 18
+
+
+def test_validation_is_the_same_every_time(photo_file):
+    a, b = validation(photo_file, 4), validation(photo_file, 4)
+    assert all(np.array_equal(x["image"], y["image"]) and x["id"] == y["id"] for x, y in zip(a, b))
+
+
+def test_shares_of_the_mix(photo_file):
+    data = Mixed(photo_file, "train_wide", real=0.35, summary=0.2)
+    rows = [data[i] for i in range(240)]
+    source = Counter("bill" if "bill" in r else "summary" if r["source"] == "summary" else "photo" for r in rows)
+    assert 0.27 < source["photo"] / 240 < 0.43 and 0.12 < source["summary"] / 240 < 0.28
+    again = data[7]
+    assert again["question"] == rows[7]["question"] and np.array_equal(again["image"], rows[7]["image"])
+    assert all(re.search("<answer>.+</answer>", r["response"]) for r in rows)

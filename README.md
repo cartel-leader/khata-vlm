@@ -177,6 +177,7 @@ uv run --with pyarrow python scripts/prepare_photos.py tests                # tw
 uv run python scripts/train_sft.py                                          # one GPU
 uv run torchrun --nproc_per_node 2 scripts/train_sft.py                     # two GPUs
 uv run python scripts/train_sft.py configs/sft_wide.yaml train.init=weights.pt    # second round, wider bills
+uv run python scripts/train_sft.py configs/sft_photos.yaml train.init=weights.pt train.photos=photos.pt    # third
 uv run python scripts/train_grpo.py train.init=weights.pt                    # GRPO, one GPU
 GPUS=2 scripts/kaggle_run.sh scripts/train_sft.py khata-sft 10800           # on Kaggle
 ```

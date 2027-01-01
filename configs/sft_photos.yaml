@@ -1,0 +1,48 @@
+# Third round of supervised training: real photos, generated close-ups and generated bills.
+# It starts from the final weights of the second round.
+seed: 0
+
+model:
+  vision: google/siglip2-base-patch16-512
+  lm: HuggingFaceTB/SmolLM2-135M-Instruct
+  image_size: 512
+  shuffle: 2
+
+train:
+  split: train_wide     # the generated bills in the mix
+  photos: null          # photos.pt from scripts/prepare_photos.py. ** in the path searches all folders
+  real: 0.35            # share of real photos
+  summary: 0.20         # share of generated close-ups of a summary box, the rest are bills
+  init: null
+  resume_from: null
+  batch_size: 4
+  accumulate: 2
+  connector_steps: 0
+  max_steps: 4000
+  warmup_steps: 200
+  lr:
+    connector: 0.001
+    lm: 0.0001
+    vision: 0.00005
+  clip: 1.0
+  workers: 2
+  log_every: 50
+  eval_every: 1000
+  max_minutes: 110
+  out_dir: checkpoints/sft_photos
+
+eval:
+  split: val_wide
+  val: 48
+  max_new_tokens: 800
+  skip: []
+  sets:                 # the same questions as in the second round
+    test: 400
+    ood_length: 200
+    ood_layout: 200
+    ood_values: 200
+    test_wide: 300
+    far_length: 150
+    far_names: 150
+    far_prices: 150
+    far_layout: 150

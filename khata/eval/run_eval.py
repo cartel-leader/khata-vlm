@@ -7,8 +7,10 @@ from torch.utils.data import DataLoader
 
 from khata.data.collate import prompt_batch
 from khata.data.dataset import KINDS, Bills
-from khata.data.real import load_real, rupiah
+from khata.data.mix import validation
+from khata.data.real import SETS, load_real, rupiah
 from khata.dist import gather
+from khata.eval.checker import check
 from khata.eval.metrics import score
 from khata.model.generate import decode, generate
 
@@ -47,17 +49,29 @@ def evaluate_real(model, tokenizer, name, root, device, **kw):
     return score(records), records
 
 
+def evaluate_photos(model, tokenizer, path, device, **kw):
+    """Share of right totals on the held-out training photos, for every source."""
+    examples = validation(path)
+    records = answer_all(model, tokenizer, examples, len(examples), device, **kw)
+    hits = {}
+    for r in records:
+        source = r["id"].split("-")[0]
+        output = rupiah(r["output"]) if source == "cord" else r["output"]
+        hits.setdefault(source, []).append(check(output, "read", r["gold"])["correct"])
+    return {source: round(sum(h) / len(h), 4) for source, h in sorted(hits.items())}
+
+
 def evaluate_all(model, tokenizer, counts, real, out, device, rank=0, **kw):
     """Score every test set. Call this once, at the end of a run."""
     results = {}
     sets = counts.get("sets") or {"test": counts["test"], "ood_length": counts["ood"],
                                   "ood_layout": counts["ood"], "ood_values": counts["ood"]}
     kw["max_new_tokens"] = counts.get("max_new_tokens", 480)
-    for name in (*sets, "india", "cord"):
+    for name in (*sets, *SETS):
         if name in counts.get("skip", ()):
             continue
         start = time.perf_counter()
-        if name in ("india", "cord"):
+        if name in SETS:
             if not (real / name).exists():
                 continue
             scores, records = evaluate_real(model, tokenizer, name, real, device, rank=rank, **kw)

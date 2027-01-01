@@ -67,6 +67,7 @@ def main():
     ap.add_argument("--n", type=int, default=150, help="examples per question type")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--splits", default="test", help="comma separated")
+    ap.add_argument("--real", default="india,cord", help="sets of real photos, comma separated")
     ap.add_argument("--out", default="baseline.json")
     args = ap.parse_args()
 
@@ -76,8 +77,8 @@ def main():
 
     root = os.path.join(os.environ.get("KHATA_ROOT", "."), "data/real")
     sets = {s: [make_example(s, i, kind) for kind in KINDS for i in range(args.n)]
-            for s in args.splits.split(",")}
-    for name in ("india", "cord"):
+            for s in filter(None, args.splits.split(","))}
+    for name in filter(None, args.real.split(",")):
         sets[name] = load_real(name, root)[:args.n]
 
     result = {"model": args.model, "device": device}
