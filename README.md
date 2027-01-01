@@ -49,7 +49,7 @@ Its test sets go beyond it in one way each:
 There are four kinds of question: read a printed value, find an item by its name, work out the
 correct total, and audit the bill.
 
-Two small sets of real photos test reading only, on a crop around the final total:
+Four sets of real photos test reading only, on a crop around the final total:
 
 - **india** (46): wholesale GST invoices from the [Indian Grocery Tax Invoice Image Dataset](https://www.kaggle.com/datasets/surajitsadhukhan/indian-grocery-tax-invoice-image-dataset)
   by Surajit Sadhukhan, CC BY 4.0, taken from the upright copies in
@@ -57,8 +57,15 @@ Two small sets of real photos test reading only, on a crop around the final tota
   The totals were labelled for this project. All 46 belong to one shop, so layouts repeat.
 - **cord** (95): Indonesian receipts from the [CORD-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)
   test split, CC BY 4.0.
+- **sroie** (141): Malaysian receipts from the test split of [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE),
+  CC BY 4.0. 150 drawn at random, minus 9 that are in there twice.
+- **pharmacy** (30): [Indian pharmacy invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices)
+  from Surat, CC BY 4.0. The totals were labelled for this project. Training never sees an invoice design of this set.
 
-The photos are not in this repository. `scripts/prepare_real.py` rebuilds both sets.
+For training there are 1,200 other photos: 644 from CORD, 472 from SROIE and 84 pharmacy invoices. Receipts that
+look like a copy of a test photo were left out.
+
+The photos are not in this repository. `scripts/prepare_real.py` and `scripts/prepare_photos.py` rebuild all sets.
 
 ## Baseline
 
@@ -166,6 +173,7 @@ All numbers are in `results/wide_bills.json`, the reasons for wrong sums in `res
 uv sync
 uv run pytest -m "not weights"
 uv run python scripts/preview.py train 12 preview.png
+uv run --with pyarrow python scripts/prepare_photos.py tests                # two test sets of real photos
 uv run python scripts/train_sft.py                                          # one GPU
 uv run torchrun --nproc_per_node 2 scripts/train_sft.py                     # two GPUs
 uv run python scripts/train_sft.py configs/sft_wide.yaml train.init=weights.pt    # second round, wider bills

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one of our scripts on a Kaggle GPU (T4 x2) with a hard time limit.
 # usage: scripts/kaggle_run.sh <script.py> <slug> <max_seconds> [script arguments]
-# GPUS=2 starts one process per GPU with torchrun.
+# GPUS=2 starts one process per GPU with torchrun. GPUS=0 runs without a GPU and uses no GPU hours.
 # RUNS="seed=0;seed=1" instead starts one separate run per GPU, each with its own extra arguments.
 # INPUT=<slug> makes the output files of an earlier run available under /kaggle/input.
 # DATA=<slug> does the same for one of your Kaggle datasets.
@@ -53,6 +53,7 @@ shutil.copytree(root, "/tmp/khata", dirs_exist_ok=True)
 sys.path.insert(0, "/tmp/khata")
 os.environ["PYTHONPATH"] = "/tmp/khata"
 os.environ["KHATA_ROOT"] = "/tmp/khata"
+os.environ["KHATA_RAW"] = "/tmp/raw"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 sys.argv = "$script $*".split()
 runs = "${RUNS:-}".split(";")
@@ -75,9 +76,11 @@ data="\"$user/khata-code\""
 [ -z "${DATA:-}" ] || data="$data, \"$user/$DATA\""
 cat > "$dir/kernel-metadata.json" <<JSON
 {"id": "$user/$slug", "title": "$slug", "code_file": "main.py", "language": "python",
- "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": true,
+ "kernel_type": "script", "is_private": true, "enable_gpu": $([ "${GPUS:-1}" = 0 ] && echo false || echo true), "enable_internet": true,
  "dataset_sources": [$data], "kernel_sources": [$earlier]}
 JSON
-uvx kaggle kernels push -p "$dir" --accelerator NvidiaTeslaT4 --timeout "$limit"
+accelerator=(--accelerator NvidiaTeslaT4)
+[ "${GPUS:-1}" != 0 ] || accelerator=()
+uvx kaggle kernels push -p "$dir" ${accelerator[@]+"${accelerator[@]}"} --timeout "$limit"
 echo "status: uvx kaggle kernels status $user/$slug"
 echo "output: uvx kaggle kernels output $user/$slug -p outputs/$slug"
