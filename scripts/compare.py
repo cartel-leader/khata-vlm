@@ -1,7 +1,8 @@
 """Put the finished runs of several methods into one results file.
 
 python scripts/compare.py results/comparison.json before=runs/before grpo=runs/s0,runs/s1 ...
-Folders after the comma are the same method with another seed. Every method is compared with grpo.
+Folders after the comma are the same method with another seed. Every method is compared with grpo,
+or with the first one if there is no grpo. Only test sets that every folder has are used.
 """
 import json
 import sys
@@ -9,7 +10,9 @@ from pathlib import Path
 
 from khata.eval.compare import GROUPS, difference, load_hits, summary
 
-SPLITS = ("test", "ood_length", "ood_layout", "ood_values", "india", "cord")
+PHOTOS = ("india", "cord")
+SPLITS = ("test", "ood_length", "ood_layout", "ood_values", "test_wide", "far_length", "far_names",
+          "far_prices", "far_layout", *PHOTOS)
 
 
 def read_lines(path):
@@ -19,25 +22,30 @@ def read_lines(path):
 def main():
     out, methods = Path(sys.argv[1]), dict(a.split("=", 1) for a in sys.argv[2:])
     methods = {name: folders.split(",") for name, folders in methods.items()}
-    hits = {name: {s: [load_hits(f, s) for f in folders] for s in SPLITS}
+    splits = [s for s in SPLITS if all((Path(f) / f"answers_{s}.jsonl").exists()
+                                       for folders in methods.values() for f in folders)]
+    base = "grpo" if "grpo" in methods else next(iter(methods))
+    hits = {name: {s: [load_hits(f, s) for f in folders] for s in splits}
             for name, folders in methods.items()}
-    results = {"methods": {}, "minus_grpo": {}}
+    results = {"methods": {}, f"minus_{base}": {}}
     for name, folders in methods.items():
         train = [read_lines(Path(f) / "train.jsonl") for f in folders]
         results["methods"][name] = {
-            "scores": {s: summary(hits[name][s]) for s in SPLITS},
+            "scores": {s: summary(hits[name][s]) for s in splits},
             "val": [read_lines(Path(f) / "val.jsonl") for f in folders],
             "train_minutes": [t[-1]["minutes"] for t in train if t]}
-        if name != "grpo":
-            results["minus_grpo"][name] = {
-                s: {g: difference(hits[name][s], hits["grpo"][s], GROUPS[g]) for g in ("find", "sums")}
-                for s in SPLITS[:4]}
+        if name != base:
+            results[f"minus_{base}"][name] = {
+                s: {g: difference(hits[name][s], hits[base][s], GROUPS[g]) for g in ("find", "sums")}
+                for s in splits if s not in PHOTOS}
     out.write_text(json.dumps(results, indent=1))
 
-    print(f"{'test':12}" + "".join(f"{g:>9}" for g in GROUPS) + "   sums minus grpo")
-    for name, m in results["methods"].items():
-        gap = results["minus_grpo"].get(name, {}).get("test", {}).get("sums", "")
-        print(f"{name:12}" + "".join(f"{m['scores']['test'][g]['accuracy']:9.1%}" for g in GROUPS), " ", gap)
+    for s in splits:
+        print(f"\n{s:12}" + "".join(f"{g:>9}" for g in GROUPS) + f"   sums minus {base}")
+        for name, m in results["methods"].items():
+            scores, gap = m["scores"][s], results[f"minus_{base}"].get(name, {}).get(s, {}).get("sums", "")
+            cells = [f"{scores[g]['accuracy']:9.1%}" if g in scores else " " * 9 for g in GROUPS]
+            print(f"{name:12}" + "".join(cells), " ", gap)
 
 
 if __name__ == "__main__":

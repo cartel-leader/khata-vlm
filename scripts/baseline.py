@@ -66,6 +66,7 @@ def main():
     ap.add_argument("--model", default="HuggingFaceTB/SmolVLM-256M-Instruct")
     ap.add_argument("--n", type=int, default=150, help="examples per question type")
     ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--splits", default="test", help="comma separated")
     ap.add_argument("--out", default="baseline.json")
     args = ap.parse_args()
 
@@ -74,7 +75,8 @@ def main():
     model = AutoModelForImageTextToText.from_pretrained(args.model, dtype=torch.float16).to(device).eval()
 
     root = os.path.join(os.environ.get("KHATA_ROOT", "."), "data/real")
-    sets = {"test": [make_example("test", i, kind) for kind in KINDS for i in range(args.n)]}
+    sets = {s: [make_example(s, i, kind) for kind in KINDS for i in range(args.n)]
+            for s in args.splits.split(",")}
     for name in ("india", "cord"):
         sets[name] = load_real(name, root)[:args.n]
 

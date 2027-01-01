@@ -7,7 +7,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from khata.data.dataset import make_example
+from khata.data.dataset import SPLITS, make_example
 from khata.eval.checker import check
 from khata.eval.errors import KINDS, first_mistake
 
@@ -31,9 +31,10 @@ def count(folder, split):
 
 def main():
     out, methods = Path(sys.argv[1]), dict(a.split("=", 1) for a in sys.argv[2:])
-    results = {name: {split: [count(f, split) for f in folders.split(",")]
-                      for split in ("test", "ood_length", "ood_layout", "ood_values")}
-               for name, folders in methods.items()}
+    folders = {name: [Path(f) for f in value.split(",")] for name, value in methods.items()}
+    splits = [s for s in SPLITS if s != "train" and all((f / f"answers_{s}.jsonl").exists()
+                                                        for fs in folders.values() for f in fs)]
+    results = {name: {s: [count(f, s) for f in fs] for s in splits} for name, fs in folders.items()}
     out.write_text(json.dumps(results, indent=1))
     for name, splits in results.items():
         for split, seeds in splits.items():
