@@ -8,7 +8,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from khata.data.photos import pairs, plain, random_crop, same_receipt
+from khata.data.photos import NEXT_TO, pairs, plain, random_crop, same_receipt
+from khata.data.real import QUESTION
+from khata.data.summary import ROWS, amounts, draw_summary, rupees, summary_example
 from khata.eval.checker import check
 
 LABELS = json.loads((Path(__file__).parent.parent / "khata/assets/real_pharmacy.json").read_text())
@@ -80,3 +82,32 @@ def test_test_invoices_have_designs_that_training_never_sees():
     assert len({r["file"] for r in LABELS}) == len(LABELS)
     test = [(r["family"], r["total"]) for r in LABELS if r["use"] == "test"]
     assert len(set(test)) == len(test)  # no invoice counts twice
+
+
+def test_indian_grouping():
+    assert rupees(12345650, True) == "1,23,456.50"
+    assert rupees(-37, True) == "-0.37"
+    assert rupees(100000, True) == "1,000.00"
+    assert rupees(99900, True) == "999.00"
+
+
+def test_summary_rows_add_up_to_the_total():
+    for seed in range(300):
+        rows, total = amounts(random.Random(seed))
+        kind = {label: k for k, labels in ROWS.items() for label in labels}
+        by = {}
+        for label, value in rows:
+            by[kind[label]] = by.get(kind[label], 0) + value
+        assert total % 100 == 0 and len({label for label, _ in rows}) == len(rows)
+        start = by.get("taxable") or ("gross" in by and by["gross"] - by.get("less", 0))
+        if start and "round" in by and ("less" in by or "taxable" in by):
+            assert start + by["cgst"] + by["sgst"] + by["round"] == total
+
+
+def test_summary_questions_have_one_right_answer():
+    for seed in range(60):
+        rows, total = draw_summary(random.Random(seed))[1:]
+        e = summary_example(random.Random(seed))
+        assert e["image"].size == (512, 512) and check(e["response"], "read", e["answer"])["correct"]
+        values = {NEXT_TO.format(label): value for label, value in rows} | {QUESTION: total}
+        assert e["answer"] == rupees(abs(values[e["question"]]), False).removesuffix(".00")
