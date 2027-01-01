@@ -1,0 +1,321 @@
+{
+ "first": {
+  "test": [
+   {
+    "asked": 800,
+    "wrong": 81,
+    "kinds": {
+     "wrong sum": 81
+    },
+    "reasons": {
+     "GST amount": 35,
+     "adding": 29,
+     "difference": 14,
+     "product": 3
+    }
+   }
+  ],
+  "ood_length": [
+   {
+    "asked": 400,
+    "wrong": 391,
+    "kinds": {
+     "wrong items": 345,
+     "misread": 39,
+     "wrong sum": 7
+    },
+    "reasons": {
+     "number of items": 345,
+     "rate": 20,
+     "quantity": 19,
+     "number copied wrongly": 7
+    }
+   }
+  ],
+  "ood_layout": [
+   {
+    "asked": 400,
+    "wrong": 281,
+    "kinds": {
+     "misread": 242,
+     "wrong items": 27,
+     "wrong sum": 12
+    },
+    "reasons": {
+     "rate": 225,
+     "number of items": 27,
+     "printed total": 11,
+     "quantity": 6,
+     "GST amount": 6,
+     "adding": 5,
+     "difference": 1
+    }
+   }
+  ],
+  "ood_values": [
+   {
+    "asked": 400,
+    "wrong": 393,
+    "kinds": {
+     "misread": 390,
+     "wrong sum": 3
+    },
+    "reasons": {
+     "rate": 390,
+     "GST amount": 2,
+     "product": 1
+    }
+   }
+  ],
+  "test_wide": [
+   {
+    "asked": 600,
+    "wrong": 542,
+    "kinds": {
+     "wrong items": 293,
+     "misread": 242,
+     "wrong sum": 7
+    },
+    "reasons": {
+     "number of items": 293,
+     "rate": 214,
+     "quantity": 26,
+     "GST amount": 4,
+     "adding": 2,
+     "printed total": 2,
+     "difference": 1
+    }
+   }
+  ],
+  "far_length": [
+   {
+    "asked": 300,
+    "wrong": 300,
+    "kinds": {
+     "wrong items": 300
+    },
+    "reasons": {
+     "number of items": 300
+    }
+   }
+  ],
+  "far_names": [
+   {
+    "asked": 300,
+    "wrong": 275,
+    "kinds": {
+     "wrong items": 142,
+     "misread": 126,
+     "wrong sum": 7
+    },
+    "reasons": {
+     "number of items": 142,
+     "rate": 119,
+     "quantity": 7,
+     "adding": 6,
+     "difference": 1
+    }
+   }
+  ],
+  "far_prices": [
+   {
+    "asked": 300,
+    "wrong": 300,
+    "kinds": {
+     "misread": 157,
+     "wrong items": 143
+    },
+    "reasons": {
+     "rate": 153,
+     "number of items": 143,
+     "quantity": 4
+    }
+   }
+  ],
+  "far_layout": [
+   {
+    "asked": 300,
+    "wrong": 294,
+    "kinds": {
+     "wrong items": 195,
+     "misread": 99
+    },
+    "reasons": {
+     "number of items": 195,
+     "rate": 86,
+     "quantity": 12,
+     "printed total": 1
+    }
+   }
+  ]
+ },
+ "wide": {
+  "test": [
+   {
+    "asked": 800,
+    "wrong": 64,
+    "kinds": {
+     "wrong sum": 64
+    },
+    "reasons": {
+     "adding": 26,
+     "GST amount": 22,
+     "difference": 14,
+     "product": 2
+    }
+   }
+  ],
+  "ood_length": [
+   {
+    "asked": 400,
+    "wrong": 44,
+    "kinds": {
+     "wrong sum": 41,
+     "misread": 3
+    },
+    "reasons": {
+     "adding": 35,
+     "rate": 3,
+     "GST amount": 3,
+     "difference": 3
+    }
+   }
+  ],
+  "ood_layout": [
+   {
+    "asked": 400,
+    "wrong": 117,
+    "kinds": {
+     "misread": 92,
+     "wrong sum": 25
+    },
+    "reasons": {
+     "rate": 83,
+     "GST amount": 11,
+     "printed total": 9,
+     "adding": 7,
+     "difference": 5,
+     "product": 2
+    }
+   }
+  ],
+  "ood_values": [
+   {
+    "asked": 400,
+    "wrong": 47,
+    "kinds": {
+     "wrong sum": 47
+    },
+    "reasons": {
+     "adding": 20,
+     "GST amount": 16,
+     "difference": 9,
+     "product": 2
+    }
+   }
+  ],
+  "test_wide": [
+   {
+    "asked": 600,
+    "wrong": 123,
+    "kinds": {
+     "wrong sum": 96,
+     "misread": 27
+    },
+    "reasons": {
+     "adding": 64,
+     "rate": 24,
+     "GST amount": 14,
+     "difference": 13,
+     "product": 5,
+     "quantity": 3
+    }
+   }
+  ],
+  "far_length": [
+   {
+    "asked": 300,
+    "wrong": 256,
+    "kinds": {
+     "misread": 125,
+     "wrong items": 113,
+     "wrong sum": 17,
+     "wrong answer": 1
+    },
+    "reasons": {
+     "number of items": 113,
+     "rate": 95,
+     "quantity": 30,
+     "adding": 12,
+     "number copied wrongly": 3,
+     "product": 1,
+     "answer does not follow": 1,
+     "difference": 1
+    }
+   }
+  ],
+  "far_names": [
+   {
+    "asked": 300,
+    "wrong": 80,
+    "kinds": {
+     "wrong sum": 41,
+     "misread": 28,
+     "wrong items": 11
+    },
+    "reasons": {
+     "adding": 26,
+     "quantity": 14,
+     "rate": 13,
+     "number of items": 11,
+     "GST amount": 11,
+     "difference": 4,
+     "printed total": 1
+    }
+   }
+  ],
+  "far_prices": [
+   {
+    "asked": 300,
+    "wrong": 258,
+    "kinds": {
+     "misread": 208,
+     "wrong sum": 50
+    },
+    "reasons": {
+     "rate": 205,
+     "adding": 29,
+     "product": 13,
+     "GST amount": 4,
+     "difference": 3,
+     "quantity": 2,
+     "number copied wrongly": 1,
+     "printed total": 1
+    }
+   }
+  ],
+  "far_layout": [
+   {
+    "asked": 300,
+    "wrong": 215,
+    "kinds": {
+     "misread": 169,
+     "wrong items": 35,
+     "wrong sum": 10,
+     "wrong answer": 1
+    },
+    "reasons": {
+     "rate": 157,
+     "number of items": 35,
+     "quantity": 9,
+     "product": 4,
+     "adding": 3,
+     "printed total": 3,
+     "GST amount": 2,
+     "answer does not follow": 1,
+     "difference": 1
+    }
+   }
+  ]
+ }
+}

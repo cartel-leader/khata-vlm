@@ -2,7 +2,7 @@
 
 A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
 Work in progress: the data, a baseline, the model, supervised training and a fair comparison of GRPO
-(reinforcement learning) with simpler methods are here. Wider bills and real photos come next.
+(reinforcement learning) with simpler methods and a second round on wider bills are here. Real photos come next.
 
 ![Sample bills](docs/sample_bills.png)
 
@@ -130,6 +130,35 @@ An early GRPO run on sums alone got better at sums and forgot how to look up one
 so the runs above mix in some of those questions.
 
 All numbers are in `results/comparison.json`, the reasons for wrong sums in `results/errors.json`.
+
+## Bills unlike the training bills
+
+The first model had learned the limits of its training data as rules: it wrote too few rows on 347 of 400 longer
+bills and dropped a digit from most longer prices. A second round on the wider bills (72,000 bills, 98 minutes on
+two T4 GPUs) fixed that. Scores are the share of right totals and audits.
+
+| Test set | First model | Trained on wider bills | SmolVLM-256M |
+|---|---|---|---|
+| Familiar bills | 89.9% | 92.0% | 14.7% |
+| 9 to 10 items | 2.2% | 89.0% | |
+| New names, 4-digit prices | 1.8% | 88.2% | |
+| One unseen layout | 29.8% | 70.8% | |
+| Wide bills, like the second round | 9.7% | 79.5% | 14.0% |
+| **Beyond the second round, one new thing each** | | | |
+| Names never seen in training | 8.3% | 73.3% | 12.0% |
+| New column orders, fonts and headings | 2.0% | 28.3% | 7.3% |
+| 13 to 14 items | 0.0% | 14.7% | 11.3% |
+| 6-digit prices | 0.0% | 14.0% | 8.7% |
+
+![Accuracy by length](docs/limits.png)
+
+The limit moved, it did not disappear: 9 to 10 items and 4-digit prices are now inside the training range,
+and the model drops a digit again at 6 digits.
+
+**Real photos stay weak:** 22% of totals read on 46 Indian bills and 0% on 95 CORD receipts, against 61% and
+80% for SmolVLM. One seed. SmolVLM answered 75 or 150 questions per type, our models 150 to 400.
+
+All numbers are in `results/wide_bills.json`, the reasons for wrong sums in `results/wide_errors.json`.
 
 ## Run
 
