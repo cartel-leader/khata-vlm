@@ -2,7 +2,8 @@
 
 One device:  python scripts/train_sft.py
 Two GPUs:    torchrun --nproc_per_node 2 scripts/train_sft.py train.out_dir=sft
-Any setting in configs/sft.yaml can be changed with key=value.
+Second round: python scripts/train_sft.py configs/sft_wide.yaml train.init=<weights of the first>
+Any setting in the config can be changed with key=value.
 train.max_steps=0 only scores the starting weights.
 """
 import json
@@ -23,7 +24,9 @@ ROOT = Path(os.environ.get("KHATA_ROOT", Path(__file__).resolve().parent.parent)
 
 
 def main():
-    cfg = load_config(ROOT / "configs/sft.yaml", sys.argv[1:])
+    args = sys.argv[1:]
+    path = args.pop(0) if args and args[0].endswith(".yaml") else "configs/sft.yaml"
+    cfg = load_config(ROOT / path, args)
     train = cfg["train"]
     train["init"], train["resume_from"] = find(train["init"]), find(train["resume_from"])
     rank, world, device = setup()
@@ -32,8 +35,9 @@ def main():
         load_weights(model, train["init"])
 
     def evaluate(model):
-        scores, _ = evaluate_split(model, tokenizer, "val", cfg["eval"]["val"], device,
-                                   rank=rank, world=world)
+        ev = cfg["eval"]
+        scores, _ = evaluate_split(model, tokenizer, ev.get("split", "val"), ev["val"], device, rank=rank,
+                                   world=world, max_new_tokens=ev.get("max_new_tokens", 480))
         return {kind: round(s["accuracy"], 4) for kind, s in scores.items()} | {
             "verdict_f1": round(scores["audit"]["verdict_f1"], 4)}
 

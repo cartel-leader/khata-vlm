@@ -139,6 +139,7 @@ uv run pytest -m "not weights"
 uv run python scripts/preview.py train 12 preview.png
 uv run python scripts/train_sft.py                                          # one GPU
 uv run torchrun --nproc_per_node 2 scripts/train_sft.py                     # two GPUs
+uv run python scripts/train_sft.py configs/sft_wide.yaml train.init=weights.pt    # second round, wider bills
 uv run python scripts/train_grpo.py train.init=weights.pt                    # GRPO, one GPU
 GPUS=2 scripts/kaggle_run.sh scripts/train_sft.py khata-sft 10800           # on Kaggle
 ```

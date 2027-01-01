@@ -50,15 +50,19 @@ def evaluate_real(model, tokenizer, name, root, device, **kw):
 def evaluate_all(model, tokenizer, counts, real, out, device, rank=0, **kw):
     """Score every test set. Call this once, at the end of a run."""
     results = {}
-    for name in ("test", "ood_length", "ood_layout", "ood_values", "india", "cord"):
+    sets = counts.get("sets") or {"test": counts["test"], "ood_length": counts["ood"],
+                                  "ood_layout": counts["ood"], "ood_values": counts["ood"]}
+    kw["max_new_tokens"] = counts.get("max_new_tokens", 480)
+    for name in (*sets, "india", "cord"):
+        if name in counts.get("skip", ()):
+            continue
         start = time.perf_counter()
         if name in ("india", "cord"):
             if not (real / name).exists():
                 continue
             scores, records = evaluate_real(model, tokenizer, name, real, device, rank=rank, **kw)
         else:
-            n = counts["test" if name == "test" else "ood"]
-            scores, records = evaluate_split(model, tokenizer, name, n, device, rank=rank, **kw)
+            scores, records = evaluate_split(model, tokenizer, name, sets[name], device, rank=rank, **kw)
         results[name] = scores
         if rank == 0:
             print(name, round(time.perf_counter() - start), "s", json.dumps(scores), flush=True)

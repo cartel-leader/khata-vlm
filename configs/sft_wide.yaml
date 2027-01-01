@@ -1,0 +1,45 @@
+# Second round of supervised training, on wider bills: 2 to 12 items, prices of 2 to 5 digits,
+# thousands of names and random layouts. It starts from the final weights of the first round.
+seed: 0
+
+model:
+  vision: google/siglip2-base-patch16-512
+  lm: HuggingFaceTB/SmolLM2-135M-Instruct
+  image_size: 512
+  shuffle: 2
+
+train:
+  split: train_wide
+  init: null            # weights of the first round. ** in the path searches all folders
+  resume_from: null
+  batch_size: 4         # 8 does not fit on a T4 when a batch holds the longest bills
+  accumulate: 2
+  connector_steps: 0    # everything is trained already, so all parts learn from the start
+  max_steps: 4500
+  warmup_steps: 200
+  lr:
+    connector: 0.001
+    lm: 0.0001
+    vision: 0.00005
+  clip: 1.0
+  workers: 2
+  log_every: 50
+  eval_every: 1500
+  max_minutes: 120
+  out_dir: checkpoints/sft_wide
+
+eval:
+  split: val_wide
+  val: 96
+  max_new_tokens: 800   # the longest right answer has 735
+  skip: []              # sets to leave out
+  sets:                 # questions per type
+    test: 400           # the four sets of the first round
+    ood_length: 200
+    ood_layout: 200
+    ood_values: 200
+    test_wide: 300      # like the new training bills
+    far_length: 150     # each of these goes one step beyond them
+    far_names: 150
+    far_prices: 150
+    far_layout: 150

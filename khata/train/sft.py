@@ -59,7 +59,7 @@ class Trainer:
         numbers = range(first_step * per_step, c["max_steps"] * per_step)[self.rank::self.world]
         collate = partial(training_batch, tokenizer=self.tokenizer,
                           image_tokens=self.model.image_tokens, size=self.size)
-        return iter(DataLoader(Bills("train"), c["batch_size"], sampler=numbers, collate_fn=collate,
+        return iter(DataLoader(Bills(c.get("split", "train")), c["batch_size"], sampler=numbers, collate_fn=collate,
                                num_workers=c["workers"], pin_memory=self.device.type == "cuda"))
 
     def wrap(self, step):
@@ -79,7 +79,7 @@ class Trainer:
         """One update from several small batches on all GPUs. Returns loss per token, gradient size."""
         micro = [{k: v.to(self.device, non_blocking=True) for k, v in b.items()} for b in micro]
         counts = [(b["labels"] != IGNORE).sum().item() for b in micro]
-        # Answers have about 10 to 370 tokens. Averaging per small batch would give a token in a short
+        # Answers have about 10 to 630 tokens. Averaging per small batch would give a token in a short
         # batch more weight, so divide by the number of tokens in the whole step.
         tokens = total(sum(counts), self.device)
         loss_sum = 0.0
