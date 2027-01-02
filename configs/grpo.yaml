@@ -7,7 +7,7 @@ model:
   shuffle: 2
 
 train:
-  method: grpo          # ppo, dpo, orpo, gold or rejection. See scripts/train_grpo.py
+  method: grpo          # step_grpo, ppo, dpo, orpo, gold or rejection. See scripts/train_grpo.py
   init: null            # weights to start from. ** in the path searches all folders
   # With sums only, the model forgot how to look up a single item. See results/grpo_first_run.json.
   kinds: [compute, audit, compute, audit, find]

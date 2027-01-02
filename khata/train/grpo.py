@@ -18,7 +18,7 @@ from khata.data.dataset import make_example
 from khata.model.generate import decode, generate
 from khata.model.lora import add_lora, lora_off
 from khata.model.vlm import positions
-from khata.train.rewards import reward
+from khata.train.rewards import reward, step_reward
 from khata.train.sft import lr_scale
 
 
@@ -101,6 +101,9 @@ class GRPOTrainer:
     def autocast(self):
         return torch.autocast(self.device.type, torch.float16, enabled=self.device.type == "cuda")
 
+    def grade(self, text, example):
+        return self.reward_fn(text, example["kind"], example["answer"])
+
     @torch.no_grad()
     def rollout(self, examples):
         """Sample a group of answers for every example and score them."""
@@ -115,8 +118,7 @@ class GRPOTrainer:
                                     eos_id=self.tokenizer.eos_token_id,
                                     max_new_tokens=c["max_new_tokens"], temperature=c["temperature"])
         texts = decode(tokens, self.tokenizer)
-        rewards = [self.reward_fn(t, e["kind"], e["answer"])
-                   for t, e in zip(texts, [e for e in examples for _ in range(group)])]
+        rewards = [self.grade(t, e) for t, e in zip(texts, [e for e in examples for _ in range(group)])]
         return {"prompt": prompt, "features": features, "tokens": tokens, "old_logp": logp,
                 "mask": answer_mask(tokens, self.tokenizer.eos_token_id), "texts": texts,
                 "rewards": torch.tensor(rewards, device=self.device).view(len(examples), group)}
@@ -214,3 +216,11 @@ class GRPOTrainer:
                 if stop:
                     break
         return step
+
+
+class StepGRPO(GRPOTrainer):
+    """The same training, but the checker reads every line of the working, not only the answer."""
+
+    def grade(self, text, example):
+        needed = example["response"].count("; ") + 1 if "<think>" in example["response"] else 0
+        return step_reward(text, example["kind"], example["answer"], example["bill"], needed)

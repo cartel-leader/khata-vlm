@@ -3,7 +3,7 @@
 python scripts/train_grpo.py train.init=checkpoints/sft/weights_002250.pt
 train.method chooses another way to learn from the same bills:
   gold, rejection   copy the worked solution, or the model's own right answers
-  ppo               learn from the same score as GRPO, with a critic
+  ppo, step_grpo    learn from a score, with a critic or with a checker that reads every line
   dpo, orpo         learn from pairs. They need train.answers from scripts/sample_answers.py
 Any setting in configs/grpo.yaml can be changed with key=value.
 """
@@ -21,11 +21,11 @@ from khata.eval.run_eval import evaluate_all, evaluate_split
 from khata.model.lora import merge_lora
 from khata.model.vlm import build_model
 from khata.train.baselines import Gold, Rejection
-from khata.train.grpo import GRPOTrainer, Questions
+from khata.train.grpo import GRPOTrainer, Questions, StepGRPO
 from khata.train.pairs import DPO, ORPO, Sampled
 from khata.train.ppo import PPOTrainer
 
-TRAINERS = {"grpo": GRPOTrainer, "ppo": PPOTrainer, "dpo": DPO, "orpo": ORPO,
+TRAINERS = {"grpo": GRPOTrainer, "step_grpo": StepGRPO, "ppo": PPOTrainer, "dpo": DPO, "orpo": ORPO,
             "rejection": Rejection, "gold": Gold}
 ROOT = Path(os.environ.get("KHATA_ROOT", Path(__file__).resolve().parent.parent))
 
