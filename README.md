@@ -50,12 +50,13 @@ Its test sets go beyond it in one way each:
 There are four kinds of question: read a printed value, find an item by its name, work out the
 correct total, and audit the bill.
 
-Four sets of real photos test reading only, on a crop around the final total:
+Five sets of real photos test reading only, on a crop around the final total:
 
 - **india** (46): wholesale GST invoices from the [Indian Grocery Tax Invoice Image Dataset](https://www.kaggle.com/datasets/surajitsadhukhan/indian-grocery-tax-invoice-image-dataset)
   by Surajit Sadhukhan, CC BY 4.0, taken from the upright copies in
   [DocTriage Indian Documents](https://www.kaggle.com/datasets/singhsandeep01/doctriage-indian-documents).
   The totals were labelled for this project. All 46 belong to one shop, so layouts repeat.
+- **india2** (61): other bills from the same dataset, labelled later. 15 have a rupee sign before the total.
 - **cord** (95): Indonesian receipts from the [CORD-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)
   test split, CC BY 4.0.
 - **sroie** (141): Malaysian receipts from the test split of [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE),

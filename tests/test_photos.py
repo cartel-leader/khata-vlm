@@ -117,6 +117,14 @@ def test_summary_questions_have_one_right_answer():
         assert e["answer"] == rupees(abs(values[e["question"]]), False).removesuffix(".00")
 
 
+def test_the_two_indian_tests_have_no_bill_in_common():
+    assets = Path(__file__).parent.parent / "khata/assets"
+    old, new = (json.loads((assets / f"real_{n}.json").read_text()) for n in ("india", "india2"))
+    assert len(new) == 61 and not {r["file"] for r in old} & {r["file"] for r in new}
+    # 985 is on two bills of different sellers.
+    assert {r["total"] for r in old} & {r["total"] for r in new} == {"985"}
+
+
 @pytest.fixture
 def photo_file(tmp_path):
     photos = []

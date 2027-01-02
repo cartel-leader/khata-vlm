@@ -2,6 +2,7 @@
 
 india: 46 wholesale GST invoices (Kolkata), cropped to the box with the total. Source: "Indian
        Grocery Tax Invoice Image Dataset" by Surajit Sadhukhan, CC BY 4.0. Labels are ours.
+india2: 61 other bills of the same dataset, labelled later, 15 of them with a rupee sign before the total.
 cord:  receipts from the CORD-v2 test split (Indonesia), CC BY 4.0. Labels are theirs.
 sroie: 141 receipts from the SROIE test split (Malaysia), CC BY 4.0. Labels are theirs.
 pharmacy: 30 invoices to a pharmacy (Surat) from "Real Indian Pharmacy Invoices" by rajdeepsingh67,
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-SETS = ("india", "cord", "sroie", "pharmacy")
+SETS = ("india", "india2", "cord", "sroie", "pharmacy")
 QUESTION = "What is the final total on this bill?"
 
 
