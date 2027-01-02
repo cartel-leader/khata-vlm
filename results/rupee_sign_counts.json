@@ -1,0 +1,46 @@
+{
+ "about": "Right totals before and after the short round with the rupee sign in the generated close-ups. [before, after, asked]",
+ "all five sets of real photos": [
+  302,
+  302,
+  373
+ ],
+ "both indian tests, rupee sign before the total": [
+  15,
+  22,
+  30
+ ],
+ "both indian tests, no rupee sign": [
+  59,
+  56,
+  77
+ ],
+ "new indian test, rupee sign": [
+  8,
+  12,
+  15
+ ],
+ "new indian test, no rupee sign": [
+  36,
+  35,
+  46
+ ],
+ "generated bills, reading questions": [
+  1769,
+  1735,
+  1900
+ ],
+ "generated bills close to training (5 sets), totals and audits": [
+  2205,
+  2148,
+  2600
+ ],
+ "wrong answers on real photos, false first digit": [
+  16,
+  2
+ ],
+ "wrong answers on real photos, one digit lost": [
+  7,
+  12
+ ]
+}

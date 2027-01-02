@@ -185,8 +185,21 @@ It is clearly better than SmolVLM on SROIE. On the other three the difference ca
 on familiar generated bills stayed the same (92.0% before, 91.2% after). Two hard sets lost a little: 13 to 14 items
 (14.7% to 10.0%) and finding names never seen in training (73.3% to 64.7%).
 
-**What still fails.** The model reads the rupee sign as a digit: ₹17142 became 31742. It gets 7 of 15 Indian bills
-with the sign right, and 23 of 31 without it. Long numbers sometimes lose a digit.
+**The rupee sign.** The model read ₹ as a digit: ₹17142 became 31742. The generated close-ups had only ever printed
+"Rs." or nothing. So I first labelled the 61 new bills of india2, then added the sign to the close-ups and trained
+27 minutes more:
+
+| Real photos, all five sets | Before | After |
+|---|---|---|
+| Wrong answers with a false first digit | 16 | **2** |
+| Right totals with a rupee sign, both Indian sets | 15 of 30 | 22 of 30 |
+| Right totals, all | 302 of 373 | 302 of 373 |
+
+The model hardly ever reads the sign as a digit now, but the score did not rise: other digit mistakes went up
+by about as much. Totals and audits on generated bills
+close to the training bills fell from 84.8% to 82.6%.
+
+**What still fails.** Single digits that get lost or changed, mostly in long numbers.
 
 **Limits.**
 - The model gets a square crop that contains the total, not the full page. SmolVLM got the same crops.
@@ -195,7 +208,8 @@ with the sign right, and 23 of 31 without it. Long numbers sometimes lose a digi
 - Only reading the total was tested on real photos. Auditing them was not. One run, one seed.
 - Pharmacy labels: two OCR programs, then every total checked by eye. 126 of 134 invoices were kept.
 
-All numbers are in `results/real_photos.json` and `results/real_photos_smolvlm.json`.
+All numbers are in `results/real_photos.json` and `results/real_photos_smolvlm.json`, those of the rupee sign in
+`results/rupee_sign.json` and `results/rupee_sign_counts.json`.
 
 ## Run
 

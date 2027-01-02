@@ -26,6 +26,10 @@ ROWS = {"gross": ["Gross Amount", "Gross", "Sub Total", "Amount", "Total Value",
         "sgst": ["SGST", "SGST Amt", "SGST Payable", "Output SGST", "Add SGST"],
         "zero": ["IGST", "Cess", "TCS", "Credit Note", "Add Other", "Other Adj.", "Freight"],
         "round": ["Round Off", "Rounding", "R. Off", "Roundoff", "Round Off (+/-)"]}
+# What stands before the total. Without the rupee sign here, the model read a printed one as a 3 or a 7.
+SIGNS = ["", "", "", "Rs. ", "Rs. ", "₹ ", "₹ ", "₹ ", "₹", "₹", "₹", "$"]
+# One font has no rupee sign, the other draws a Russian ruble in its place.
+NO_RUPEE = ("CourierPrime", "PT_Sans-Web")
 # Pen strokes for 0 to 9 inside a box of width 1 and height 2.
 STROKES = {"0": [(.5, 0), (0, .8), (.3, 2), (.9, 1.5), (.9, .4), (.5, 0)], "1": [(.3, .4), (.6, 0), (.5, 2)],
            "2": [(.1, .4), (.6, 0), (.9, .6), (0, 2), (1, 1.9)],
@@ -107,7 +111,7 @@ def table_above(draw, rng, f, bottom, ink):
     draw.line([(0, bottom), (SIZE, bottom)], fill=ink, width=rng.randint(1, 2))
 
 
-def draw_summary(rng):
+def draw_summary(rng, sign=None):
     """Returns the image, the rows on it as [(label, value)] and the total. Values are in paise."""
     rows, total = amounts(rng)
     paper = Image.new("RGB", (SIZE, SIZE), rng.choice([(255, 255, 255), (252, 250, 243), (240, 246, 252)]))
@@ -115,7 +119,12 @@ def draw_summary(rng):
     family, size, commas = rng.choice(w.FONTS), rng.randint(13, 19), rng.random() < 0.4
     f, bold = font(family, size), font(family, size + rng.choice([0, 0, 1, 4]), True)
     small = font(family, max(11, size - 3))
-    name = rng.choice(TOTAL)
+    name, drawn = rng.choice(TOTAL), rng.choice(SIGNS)
+    sign = drawn if sign is None else sign
+    if family in NO_RUPEE:
+        sign = sign.replace("₹", "Rs.")
+    every = sign if rng.random() < 0.2 else ""  # some invoices print it in every row
+    printed = sign + rupees(total, commas)
     if rng.random() < 0.3:  # a strip: headings above the numbers, and the total often has no name
         top = rng.randint(150, 380)
         table_above(draw, rng, small, top, ink)
@@ -123,7 +132,7 @@ def draw_summary(rng):
         big = font(family, size + 6, True)
         step = rng.randint(76, 88)
         # The total must end on the paper.
-        x = min(rng.randint(-10, 10), SIZE - 26 - big.getlength(rupees(total, commas)) - step * len(cells))
+        x = min(rng.randint(-10, 10), SIZE - 26 - big.getlength(printed) - step * len(cells))
         for label, value in cells:
             draw.text((x + step - 6, top + 6), label[:11], font=small, fill=ink, anchor="ra")
             draw.text((x + step - 6, top + 12 + size), rupees(value, commas), font=small, fill=ink, anchor="ra")
@@ -132,7 +141,7 @@ def draw_summary(rng):
         named = rng.random() < 0.3
         if named:
             draw.text((x + 8, top + 4), name, font=small, fill=ink)
-        draw.text((x + 10, top + 6 + size * named), rupees(total, commas), font=big, fill=ink)
+        draw.text((x + 10, top + 6 + size * named), printed, font=big, fill=ink)
         bottom, rows = top + 2 * size + 20, []  # headings stand above, so "next to" would be unclear
         draw.line([(0, bottom), (SIZE, bottom)], fill=ink)
     else:
@@ -149,15 +158,14 @@ def draw_summary(rng):
             draw.text((left - 20, y + i * gap), f"{rng.uniform(0, 900):.2f}", font=small, fill=ink, anchor="ra")
         for label, value in rows:
             draw.text((left, y), label + " :" * colon, font=f, fill=ink)
-            draw.text((right, y), rupees(value, commas), font=f, fill=ink, anchor="ra")
+            draw.text((right, y), every + rupees(value, commas), font=f, fill=ink, anchor="ra")
             y += gap
             if boxed:
                 draw.line([(left - 6, y - 4), (right + 6, y - 4)], fill=ink)
         if rng.random() < 0.3:
             draw.rectangle([left - 6, y - 3, right + 6, y + gap], fill=(214,) * 3)
         draw.text((left, y), name + " :" * colon, font=bold, fill=ink)
-        draw.text((right, y), rng.choice(["", "", "Rs. "]) + rupees(total, commas), font=bold, fill=ink,
-                  anchor="ra")
+        draw.text((right, y), printed, font=bold, fill=ink, anchor="ra")
         bottom = y + gap + 4
         if boxed:
             draw.rectangle([left - 6, top - 6, right + 6, bottom - 4], outline=ink)
@@ -171,10 +179,11 @@ def draw_summary(rng):
     return paper, rows, total
 
 
-def summary_example(rng):
-    paper, rows, total = draw_summary(rng)
+def summary_example(rng, sign=None):
+    """With a sign given, the question is always about the total behind it."""
+    paper, rows, total = draw_summary(rng, sign)
     question, value = QUESTION, total
-    if rows and rng.random() < 0.4:
+    if rows and sign is None and rng.random() < 0.4:
         label, value = rng.choice(rows)
         question, value = NEXT_TO.format(label), abs(value)
     answer = rupees(value, False).removesuffix(".00")

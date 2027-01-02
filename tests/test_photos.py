@@ -12,9 +12,11 @@ import torch
 from PIL import Image
 
 from khata.data.mix import Mixed, validation
-from khata.data.photos import NEXT_TO, Photos, pairs, plain, random_crop, same_receipt
+from khata.data.photos import NEXT_TO, SOURCES, Photos, pairs, plain, random_crop, same_receipt
 from khata.data.real import QUESTION
-from khata.data.summary import ROWS, amounts, draw_summary, rupees, summary_example
+from khata.data.render import font
+from khata.data.summary import NO_RUPEE, ROWS, amounts, draw_summary, rupees, summary_example
+from khata.data.wide import FONTS
 from khata.eval.checker import check
 
 LABELS = json.loads((Path(__file__).parent.parent / "khata/assets/real_pharmacy.json").read_text())
@@ -125,6 +127,19 @@ def test_the_two_indian_tests_have_no_bill_in_common():
     assert {r["total"] for r in old} & {r["total"] for r in new} == {"985"}
 
 
+def test_the_rupee_sign_is_drawn_and_not_part_of_the_answer():
+    for seed in range(40):
+        with_sign, plain = (draw_summary(random.Random(seed), s) for s in ("₹ ", ""))
+        assert with_sign[1:] == plain[1:]  # the same rows and total
+        assert not np.array_equal(with_sign[0], plain[0])
+        e = summary_example(random.Random(seed), "₹ ")
+        assert e["question"] == QUESTION and e["answer"].isdigit()
+        assert e["answer"] + "00" == str(plain[2])
+    for name in set(FONTS) - set(NO_RUPEE):  # not an empty box and not a ruble
+        sign, missing, ruble = (bytes(font(name, 30).getmask(c)) for c in "₹￿₽")
+        assert sign not in (missing, ruble)
+
+
 @pytest.fixture
 def photo_file(tmp_path):
     photos = []
@@ -140,7 +155,7 @@ def photo_file(tmp_path):
 
 
 def test_validation_photos_are_never_trained_on(photo_file):
-    held_out = {r["answer"] for r in validation(photo_file, 4) if r["source"] != "summary"}
+    held_out = {r["answer"] for r in validation(photo_file, 4) if r["source"] in SOURCES}
     assert held_out == {"100", "101", "102"}
     rng = random.Random(0)
     photos = Photos(photo_file)

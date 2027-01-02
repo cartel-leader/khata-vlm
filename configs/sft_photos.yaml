@@ -1,5 +1,7 @@
 # Third round of supervised training: real photos, generated close-ups and generated bills.
-# It starts from the final weights of the second round.
+# It starts from the final weights of the second round. The short fourth round, which taught the rupee sign,
+# used the same file with: train.max_steps=1200 train.first_example=64000 train.real=0.3 train.summary=0.3
+# train.lr.connector=0.0005 train.lr.lm=0.00005 train.lr.vision=0.000025 train.warmup_steps=100
 seed: 0
 
 model:
@@ -14,6 +16,7 @@ train:
   real: 0.35            # share of real photos
   summary: 0.20         # share of generated close-ups of a summary box, the rest are bills
   init: null
+  first_example: 0      # examples used by an earlier round, so this one gets new ones
   resume_from: null
   batch_size: 4
   accumulate: 2

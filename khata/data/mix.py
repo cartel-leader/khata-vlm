@@ -22,8 +22,9 @@ class Mixed:
 
 
 def validation(path, n_summary=64):
-    """Held-out training photos and new close-ups, always the same ones."""
+    """Held-out training photos and new close-ups, always the same ones. "rupee": all have the sign."""
     rows = Photos(path, "val").fixed()
     for i in range(n_summary):
         rows.append({"id": f"summary-{i}", **summary_example(random.Random(f"val-{i}"))})
+        rows.append({"id": f"rupee-{i}", **summary_example(random.Random(f"rupee-{i}"), "₹ "[:1 + i % 2])})
     return rows

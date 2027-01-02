@@ -57,7 +57,8 @@ class Trainer:
         continues exactly where it stopped, and no two GPUs get the same bill."""
         c = self.cfg
         per_step = c["batch_size"] * c["accumulate"] * self.world
-        numbers = range(first_step * per_step, c["max_steps"] * per_step)[self.rank::self.world]
+        first = c.get("first_example", 0)  # a later round goes on where the round before stopped
+        numbers = range(first + first_step * per_step, first + c["max_steps"] * per_step)[self.rank::self.world]
         collate = partial(training_batch, tokenizer=self.tokenizer,
                           image_tokens=self.model.image_tokens, size=self.size)
         split = c.get("split", "train")
