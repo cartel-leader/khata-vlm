@@ -4,6 +4,7 @@ python scripts/train_grpo.py train.init=checkpoints/sft/weights_002250.pt
 train.method chooses another way to learn from the same bills:
   gold, rejection   copy the worked solution, or the model's own right answers
   ppo               learn from the same score as GRPO, with a critic
+  dpo, orpo         learn from pairs. They need train.answers from scripts/sample_answers.py
 Any setting in configs/grpo.yaml can be changed with key=value.
 """
 import json
@@ -21,9 +22,11 @@ from khata.model.lora import merge_lora
 from khata.model.vlm import build_model
 from khata.train.baselines import Gold, Rejection
 from khata.train.grpo import GRPOTrainer, Questions
+from khata.train.pairs import DPO, ORPO, Sampled
 from khata.train.ppo import PPOTrainer
 
-TRAINERS = {"grpo": GRPOTrainer, "ppo": PPOTrainer, "rejection": Rejection, "gold": Gold}
+TRAINERS = {"grpo": GRPOTrainer, "ppo": PPOTrainer, "dpo": DPO, "orpo": ORPO,
+            "rejection": Rejection, "gold": Gold}
 ROOT = Path(os.environ.get("KHATA_ROOT", Path(__file__).resolve().parent.parent))
 
 
@@ -42,6 +45,9 @@ def main():
             "verdict_f1": round(scores["audit"]["verdict_f1"], 4)}
 
     questions = Questions(train["kinds"], cfg["seed"])
+    if train["method"] in ("dpo", "orpo"):
+        train["answers"] = find(train["answers"])
+        questions = Sampled(questions, train["answers"])
     trainer = TRAINERS[train["method"]](model, tokenizer, train, device, questions, evaluate=evaluate)
     (trainer.out / "config.json").write_text(json.dumps(cfg, indent=2))
     step = trainer.fit()

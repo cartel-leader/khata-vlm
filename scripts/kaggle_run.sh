@@ -3,8 +3,9 @@
 # usage: scripts/kaggle_run.sh <script.py> <slug> <max_seconds> [script arguments]
 # GPUS=2 starts one process per GPU with torchrun. GPUS=0 runs without a GPU and uses no GPU hours.
 # RUNS="seed=0;seed=1" instead starts one separate run per GPU, each with its own extra arguments.
-# INPUT=<slug> makes the output files of an earlier run available under /kaggle/input.
-# DATA=<slug> does the same for one of your Kaggle datasets.
+# An entry that begins with a .py file runs that script with only its own arguments.
+# INPUT=<slug> makes the output files of an earlier run available under /kaggle/input. Several: a,b
+# DATA=<slug> does the same for your own Kaggle datasets.
 # SAME=1 starts from the code of the last upload. A run that still waits in the queue needs that copy.
 # Sign in once with: uvx kaggle auth login
 set -euo pipefail
@@ -12,6 +13,7 @@ script=$1 slug=$2 limit=$3; shift 3
 user=$(uvx kaggle config view | sed -n 's/.*username: *//p')
 [ -n "$user" ] && [ "$user" != "None" ] || { echo "Not signed in to Kaggle"; exit 1; }
 
+INPUT=${INPUT:-}
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 
@@ -58,9 +60,10 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 sys.argv = "$script $*".split()
 runs = "${RUNS:-}".split(";")
 if runs != [""]:
-    procs = [subprocess.Popen([sys.executable, "/tmp/khata/$script", *sys.argv[1:], *extra.split()],
+    commands = [r.split() if r.split()[0].endswith(".py") else sys.argv + r.split() for r in runs]
+    procs = [subprocess.Popen([sys.executable, "/tmp/khata/" + command[0], *command[1:]],
                               env={**os.environ, "CUDA_VISIBLE_DEVICES": str(i)})
-             for i, extra in enumerate(runs)]
+             for i, command in enumerate(commands)]
     # Wait for all of them, so one crash does not stop the other run.
     if any([p.wait() for p in procs]):
         sys.exit(1)
@@ -71,9 +74,10 @@ else:
     runpy.run_path("/tmp/khata/$script", run_name="__main__")
 PY
 earlier=""
-[ -z "${INPUT:-}" ] || earlier="\"$user/$INPUT\""
+for name in ${INPUT//,/ }; do earlier="$earlier${earlier:+, }\"$user/$name\""; done
 data="\"$user/khata-code\""
-[ -z "${DATA:-}" ] || data="$data, \"$user/$DATA\""
+DATA=${DATA:-}
+for name in ${DATA//,/ }; do data="$data, \"$user/$name\""; done
 cat > "$dir/kernel-metadata.json" <<JSON
 {"id": "$user/$slug", "title": "$slug", "code_file": "main.py", "language": "python",
  "kernel_type": "script", "is_private": true, "enable_gpu": $([ "${GPUS:-1}" = 0 ] && echo false || echo true), "enable_internet": true,

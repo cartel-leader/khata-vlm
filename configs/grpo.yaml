@@ -7,7 +7,7 @@ model:
   shuffle: 2
 
 train:
-  method: grpo          # ppo, gold or rejection. See scripts/train_grpo.py
+  method: grpo          # ppo, dpo, orpo, gold or rejection. See scripts/train_grpo.py
   init: null            # weights to start from. ** in the path searches all folders
   # With sums only, the model forgot how to look up a single item. See results/grpo_first_run.json.
   kinds: [compute, audit, compute, audit, find]
@@ -26,6 +26,9 @@ train:
   normalize: true       # divide the advantage by the spread of the group
   critic_lr: 0.001      # ppo
   gae_lambda: 1.0       # ppo: 1 waits for the final reward, 0 trusts the critic's next guess
+  answers: null         # dpo and orpo: answers.jsonl
+  dpo_beta: 0.1         # how strongly dpo holds on to the starting model
+  orpo_lambda: 0.1      # orpo: weight of the comparison next to the copying
   max_grad: 1.0
   workers: 2
   max_steps: 150
