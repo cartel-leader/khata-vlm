@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from khata.eval.compare import difference, load_hits, mean_over_seeds, summary
+from khata.eval.compare import changes, difference, load_hits, mean_over_seeds, summary
 
 
 def run(*right, n=100):
@@ -31,6 +31,12 @@ def test_pairs_find_a_gap_that_two_separate_intervals_would_miss():
     assert summary(a)["sums"]["ci95"][0] < summary(b)["sums"]["ci95"][1]  # these overlap
     same = difference(a, a, ("compute",))
     assert same == {"gap": 0.0, "ci95": [0.0, 0.0]}
+
+
+def test_fixed_and_broken_are_counted_per_seed():
+    start, first, second = run(*range(50)), run(*range(10, 70)), run(*range(50))
+    # The first seed fixed 20 and broke 10, the second changed nothing.
+    assert changes([first, second], [start], ("compute",)) == {"asked": 100, "fixed": 10, "broken": 5}
 
 
 def test_different_questions_cannot_be_compared():

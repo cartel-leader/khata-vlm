@@ -37,6 +37,15 @@ def summary(runs):
     return out
 
 
+def changes(runs, start, kinds):
+    """What did training change? Mean number of questions per seed that it fixed and that it broke."""
+    start = mean_over_seeds(start)
+    pairs = [(r[q], start[q]) for r in runs for q in r if q[0] in kinds]
+    return {"asked": len(pairs) // len(runs),
+            "fixed": sum(now > was for now, was in pairs) / len(runs),
+            "broken": sum(now < was for now, was in pairs) / len(runs)}
+
+
 def difference(a, b, kinds, rounds=2000, seed=0):
     """How much better is a than b? Both answered the same questions, so resample the questions and
     keep each pair together. If 0 is outside the interval, the questions alone cannot explain it."""

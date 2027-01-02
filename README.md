@@ -1,9 +1,8 @@
 # KhataVLM
 
 A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
-Work in progress: the data, a baseline, the model, supervised training and a fair comparison of GRPO
-(reinforcement learning) with simpler methods, a second round on wider bills and a third on real photos are here.
-A comparison with more training methods comes next.
+Work in progress: the data, a baseline, the model, a fair comparison of five training methods (SFT, GRPO, PPO, DPO
+and ORPO), a second round on wider bills and a third on real photos are here. The final model comes next.
 
 ![Sample bills](docs/sample_bills.png)
 
@@ -117,28 +116,58 @@ from prices above 999. Real photos are far below SmolVLM (61% and 80%).
 
 All numbers are in `results/sft_run1.json` and `results/sft_run2.json`.
 
-## Does GRPO help?
+## Which training method works best?
 
-All methods start from the same half-trained model and get the same 2,400 bills, 150 steps and LoRA
-layers. Only the lesson differs. Sums are totals and audits together, 800 questions, mean of two seeds:
+Five methods (SFT, GRPO, PPO, DPO, ORPO), two other kinds of feedback and one simple baseline. All start from the
+same half-trained model and get the same 2,400 bills, LoRA layers and 150 steps, with two seeds each. Sums are
+totals and audits together, 800 test questions.
 
-| Method | What it learns from | Sums | Find | Training on one T4 |
-|---|---|---|---|---|
-| start | | 67.1% | 96.5% | |
-| rejection | its own right answers | 74.3% | 93.9% | 129 min |
-| GRPO | a score for each of 8 answers | 74.6% | 97.1% | 113 min |
-| worked solutions (SFT) | the full correct working | 77.9% | 98.2% | 18 min |
+| Method | Learns from | Sums, validation | Sums, test | Test gap to GRPO (95% interval) | GPU minutes |
+|---|---|---|---|---|---|
+| **SFT** | the worked solution | **77.5%** | **77.9%** | +3.3 (+1.9 to +4.7) | 18 |
+| GRPO, every line checked (RLVF) | a score that counts right lines too | 73.6% | 76.1% | +1.4 (+0.1 to +2.8) | 119 |
+| GRPO | a score for each of 8 answers | 74.4% | 74.6% | | 113 |
+| PPO | the same score and a critic | 73.4% | 74.3% | -0.3 (-1.8 to +1.1) | 154 |
+| Rejection sampling | its own right answers | 73.2% | 74.3% | -0.3 (-1.6 to +1.0) | 129 |
+| ORPO | pairs, right against wrong | 70.3% | 71.6% | -3.1 (-4.7 to -1.6) | 95 |
+| DPO, pairs from an AI judge (RLAIF) | pairs chosen by Qwen3-VL-4B | 69.5% | 70.1% | -4.6 (-6.6 to -2.4) | 167 |
+| DPO | the same pairs as ORPO | 72.1% | 69.9% | -4.7 (-6.8 to -2.8) | 95 |
+| Start | | 70.3% | 67.1% | -7.5 (-9.8 to -5.3) | |
 
-![Accuracy per method](docs/comparison.png)
+![Scores of all methods](docs/methods.png)
+![Score against GPU time](docs/methods_cost.png)
 
-GRPO works: 7.5 points better than the start (95% interval 5.3 to 9.8) without seeing the solutions of these bills.
-But when the solutions exist, copying them is 3.3 points better (1.9 to 4.7) and six times faster.
-Simply training longer on many more bills gives 89.9%. On the harder sets every method stays within 4 points of the start.
+SFT wins because the bills are generated, so a perfect solution exists for every one, and a solution says more than
+a score or a pair. GRPO, PPO and rejection sampling cannot be told apart on sums, but rejection sampling got worse at
+finding an item (96.5% to 93.9%). The line checker looks better on the test and worse on validation, so I count it as
+equal to GRPO. Simply training SFT longer on many more bills gives 89.9%.
 
-An early GRPO run on sums alone got better at sums and forgot how to look up one item (96.5% to 83.5%),
-so the runs above mix in some of those questions.
+**Three things that went wrong, and why**
 
-All numbers are in `results/comparison.json`, the reasons for wrong sums in `results/errors.json`.
+- **GRPO on sums alone** got better at sums and forgot how to look up one item (96.5% to 83.5%), so all runs
+  above mix in some of those questions.
+- **DPO collapsed** to 26% and 23% on validation with a learning rate of 0.0001. It only asks for a gap between two
+  answers, and it got one by making both unlikely. A right and a wrong answer share 91% of their tokens here. The same
+  effect is described in [Smaug](https://arxiv.org/abs/2402.13228). With 0.00001 it trains, but gains little.
+- **PPO was 2.6 points worse at first** (71.8%, interval of the gap 1.1 to 4.1). With the usual GAE lambda of 0.95 the
+  reward fades by 5% per token, and the first mistake of a wrong answer is typically 100 tokens before its end, so only
+  0.6% of the reward got there. Lambda 1 fixed that. In both runs the critic guessed about as well as a plain average.
+
+![How DPO collapses](docs/methods_dpo.png)
+
+**The AI judge** picked the right answer in 86% of 3,724 pairs with exactly one right answer, but kept its choice only
+67% of the time when the order was swapped, so every pair was judged twice.
+
+**Limits.**
+- Two seeds. The intervals cover the choice of questions, not of seeds.
+- The winner was picked on validation. DPO got four learning rates, ORPO and GRPO two, PPO two values of lambda.
+- SFT sees perfect solutions, the others do not. ORPO was designed to start from a model without SFT.
+- DPO and ORPO only learn from bills with a right and a wrong answer, 41% of them.
+- On longer bills, new layouts and new prices every method stays within 4 points of the start.
+
+All numbers are in `results/methods.json`, `methods_tries.json` and `methods_ppo.json`. More pictures:
+[what each method fixed and broke](docs/methods_changes.png), [validation during training](docs/methods_learning.png).
+GRPO without dividing by the spread of the group scores the same as with it (`results/comparison.json`).
 
 ## Bills unlike the training bills
 
@@ -223,6 +252,9 @@ uv run torchrun --nproc_per_node 2 scripts/train_sft.py                     # tw
 uv run python scripts/train_sft.py configs/sft_wide.yaml train.init=weights.pt    # second round, wider bills
 uv run python scripts/train_sft.py configs/sft_photos.yaml train.init=weights.pt train.photos=photos.pt    # third
 uv run python scripts/train_grpo.py train.init=weights.pt                    # GRPO, one GPU
+uv run python scripts/train_grpo.py train.init=weights.pt train.method=ppo   # or step_grpo, gold (SFT), rejection
+uv run python scripts/sample_answers.py train.init=weights.pt train.out_dir=answers    # the pairs for dpo and orpo
+uv run python scripts/train_grpo.py train.init=weights.pt train.method=dpo train.answers=answers/answers.jsonl
 GPUS=2 scripts/kaggle_run.sh scripts/train_sft.py khata-sft 10800           # on Kaggle
 ```
 

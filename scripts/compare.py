@@ -3,13 +3,14 @@
 python scripts/compare.py results/comparison.json before=runs/before grpo=runs/s0,runs/s1 ...
 Folders after the comma are the same method with another seed. Every method is compared with grpo,
 or with the first one if there is no grpo. Only test sets that every folder has are used.
+minutes.dpo=77 adds GPU minutes that were spent before training, for example on sampling the answers.
 """
 import json
 import sys
 from pathlib import Path
 
 from khata.data.real import SETS
-from khata.eval.compare import GROUPS, difference, load_hits, summary
+from khata.eval.compare import GROUPS, changes, difference, load_hits, summary
 
 SPLITS = ("test", "ood_length", "ood_layout", "ood_values", "test_wide", "far_length", "far_names",
           "far_prices", "far_layout", *SETS)
@@ -21,7 +22,8 @@ def read_lines(path):
 
 def main():
     out, methods = Path(sys.argv[1]), dict(a.split("=", 1) for a in sys.argv[2:])
-    methods = {name: folders.split(",") for name, folders in methods.items()}
+    earlier = {k.split(".")[1]: float(v) for k, v in methods.items() if k.startswith("minutes.")}
+    methods = {name: v.split(",") for name, v in methods.items() if not name.startswith("minutes.")}
     splits = [s for s in SPLITS if all((Path(f) / f"answers_{s}.jsonl").exists()
                                        for folders in methods.values() for f in folders)]
     base = "grpo" if "grpo" in methods else next(iter(methods))
@@ -34,6 +36,12 @@ def main():
             "scores": {s: summary(hits[name][s]) for s in splits},
             "val": [read_lines(Path(f) / "val.jsonl") for f in folders],
             "train_minutes": [t[-1]["minutes"] for t in train if t]}
+        if name in earlier:
+            results["methods"][name]["minutes_before_training"] = earlier[name]
+        if "before" in methods and name != "before":
+            results["methods"][name]["changes"] = {
+                s: {g: changes(hits[name][s], hits["before"][s], GROUPS[g]) for g in ("find", "compute", "audit")}
+                for s in splits if s not in SETS}
         if name != base:
             results[f"minus_{base}"][name] = {
                 s: {g: difference(hits[name][s], hits[base][s], GROUPS[g])

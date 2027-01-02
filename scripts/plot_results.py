@@ -15,7 +15,8 @@ from matplotlib.ticker import MaxNLocator
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 NAMES = {"before": "Before (SFT, step 2,250)", "rejection": "Copy own right answers",
          "grpo": "GRPO", "grpo_no_std": "GRPO, no division by spread",
-         "gold": "Copy worked solutions", "full_sft": "Full SFT, similar GPU time"}
+         "step_grpo": "GRPO, every line checked (RLVF)", "ppo": "PPO", "dpo": "DPO", "rlaif": "DPO, pairs from an AI judge (RLAIF)",
+         "orpo": "ORPO", "gold": "SFT on worked solutions", "full_sft": "Full SFT, similar GPU time"}
 COLOURS = {"grpo": "#257de0", "rejection": "#f47230", "gold": "#00b894", "grpo_no_std": "#f2a600"}
 
 plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "text.color": INK,
@@ -30,9 +31,14 @@ def clean(ax):
         ax.spines[side].set_visible(False)
 
 
+def by_score(methods):
+    """Names of the methods, the best one on totals and audits first."""
+    return sorted(methods, key=lambda n: -methods[n]["scores"]["test"]["sums"]["accuracy"])
+
+
 def draw_scores(methods, path):
     """One row per method: mean with its 95% interval, and the single seeds as rings below it."""
-    names = [n for n in NAMES if n in methods]
+    names = by_score(methods)
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 0.5 * len(names) + 1.5), sharey=True)
     panels = (("sums", "Totals and audits (800 test questions)"), ("find", "Find an item (400 test questions)"))
     for ax, (group, title) in zip(axes, panels):

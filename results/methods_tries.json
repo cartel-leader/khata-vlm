@@ -1,0 +1,194 @@
+{
+ "what": "validation at step 150: mean of totals and audits, 256 questions. One number per seed",
+ "dpo_learning_rate": {
+  "0.00001": [
+   0.7188,
+   0.7227
+  ],
+  "0.00003": [
+   0.543
+  ],
+  "0.0001": [
+   0.2617,
+   0.2304
+  ],
+  "0.0003": [
+   0.0781
+  ]
+ },
+ "orpo_learning_rate": {
+  "0.0001": [
+   0.7344
+  ],
+  "0.0003": [
+   0.7383,
+   0.668
+  ]
+ },
+ "ppo_gae_lambda": {
+  "0.95": [
+   0.7188,
+   0.6914
+  ],
+  "1.0": [
+   0.7422,
+   0.7266
+  ]
+ },
+ "dpo_log_probability_against_start": {
+  "0.00001": [
+   {
+    "step": 10,
+    "better": 0.006,
+    "worse": -0.015
+   },
+   {
+    "step": 20,
+    "better": 0.035,
+    "worse": -0.094
+   },
+   {
+    "step": 30,
+    "better": 0.091,
+    "worse": -0.18
+   },
+   {
+    "step": 40,
+    "better": 0.038,
+    "worse": -0.225
+   },
+   {
+    "step": 50,
+    "better": 0.124,
+    "worse": -0.27
+   },
+   {
+    "step": 60,
+    "better": 0.041,
+    "worse": -0.607
+   },
+   {
+    "step": 70,
+    "better": 0.175,
+    "worse": -0.769
+   },
+   {
+    "step": 80,
+    "better": 0.141,
+    "worse": -1.001
+   },
+   {
+    "step": 90,
+    "better": 0.021,
+    "worse": -1.258
+   },
+   {
+    "step": 100,
+    "better": 0.037,
+    "worse": -1.287
+   },
+   {
+    "step": 110,
+    "better": -0.106,
+    "worse": -1.054
+   },
+   {
+    "step": 120,
+    "better": 0.115,
+    "worse": -1.178
+   },
+   {
+    "step": 130,
+    "better": -0.076,
+    "worse": -1.101
+   },
+   {
+    "step": 140,
+    "better": -0.048,
+    "worse": -0.804
+   },
+   {
+    "step": 150,
+    "better": -0.059,
+    "worse": -1.148
+   }
+  ],
+  "0.00003": [
+   {
+    "step": 10,
+    "better": 0.031,
+    "worse": -0.071
+   },
+   {
+    "step": 20,
+    "better": 0.07,
+    "worse": -0.482
+   },
+   {
+    "step": 30,
+    "better": 0.109,
+    "worse": -1.113
+   },
+   {
+    "step": 40,
+    "better": -0.297,
+    "worse": -1.647
+   },
+   {
+    "step": 50,
+    "better": -0.634,
+    "worse": -2.744
+   },
+   {
+    "step": 60,
+    "better": -0.642,
+    "worse": -5.425
+   },
+   {
+    "step": 70,
+    "better": -1.074,
+    "worse": -6.662
+   },
+   {
+    "step": 80,
+    "better": -1.557,
+    "worse": -7.672
+   },
+   {
+    "step": 90,
+    "better": -1.522,
+    "worse": -9.546
+   },
+   {
+    "step": 100,
+    "better": -1.888,
+    "worse": -9.646
+   },
+   {
+    "step": 110,
+    "better": -2.662,
+    "worse": -9.219
+   },
+   {
+    "step": 120,
+    "better": -1.679,
+    "worse": -9.815
+   },
+   {
+    "step": 130,
+    "better": -2.279,
+    "worse": -9.178
+   },
+   {
+    "step": 140,
+    "better": -1.741,
+    "worse": -9.953
+   },
+   {
+    "step": 150,
+    "better": -2.499,
+    "worse": -8.237
+   }
+  ]
+ }
+}
