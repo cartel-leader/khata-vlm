@@ -29,6 +29,12 @@ def main():
     base = "grpo" if "grpo" in methods else next(iter(methods))
     hits = {name: {s: [load_hits(f, s) for f in folders] for s in splits}
             for name, folders in methods.items()}
+    if all(s in splits for s in SETS):
+        splits.append("all_photos")
+        for runs in hits.values():
+            runs["all_photos"] = [{q: hit for s in SETS for q, hit in runs[s][i].items()}
+                                  for i in range(len(runs[splits[0]]))]
+    photos = (*SETS, "all_photos")
     results = {"methods": {}, f"minus_{base}": {}}
     for name, folders in methods.items():
         train = [read_lines(Path(f) / "train.jsonl") for f in folders]
@@ -41,16 +47,16 @@ def main():
         if "before" in methods and name != "before":
             results["methods"][name]["changes"] = {
                 s: {g: changes(hits[name][s], hits["before"][s], GROUPS[g]) for g in ("find", "compute", "audit")}
-                for s in splits if s not in SETS}
+                for s in splits if s not in photos}
         if name != base:
             results[f"minus_{base}"][name] = {
                 s: {g: difference(hits[name][s], hits[base][s], GROUPS[g])
-                    for g in (("read",) if s in SETS else ("find", "sums"))}
+                    for g in (("read",) if s in photos else ("find", "sums"))}
                 for s in splits}
     out.write_text(json.dumps(results, indent=1))
 
     for s in splits:
-        what = "read" if s in SETS else "sums"
+        what = "read" if s in photos else "sums"
         print(f"\n{s:12}" + "".join(f"{g:>9}" for g in GROUPS) + f"   {what} minus {base}")
         for name, m in results["methods"].items():
             scores, gap = m["scores"][s], results[f"minus_{base}"].get(name, {}).get(s, {}).get(what, "")

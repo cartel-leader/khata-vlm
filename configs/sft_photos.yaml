@@ -2,6 +2,9 @@
 # It starts from the final weights of the second round. The short fourth round, which taught the rupee sign,
 # used the same file with: train.max_steps=1200 train.first_example=64000 train.real=0.3 train.summary=0.3
 # train.lr.connector=0.0005 train.lr.lm=0.00005 train.lr.vision=0.000025 train.warmup_steps=100
+# The long last round, which made the final model, started from the fourth one with: train.max_steps=8000
+# train.first_example=90000 train.real=0.3 train.summary=0.2 train.eval_every=2000 train.max_minutes=210
+# and the learning rates of the fourth round.
 seed: 0
 
 model:

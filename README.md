@@ -1,8 +1,9 @@
 # KhataVLM
 
 A nano vision-language model (223M parameters) that reads Indian bills and checks their arithmetic.
-Work in progress: the data, a baseline, the model, a fair comparison of five training methods (SFT, GRPO, PPO, DPO
-and ORPO), a second round on wider bills and a third on real photos are here. The final model comes next.
+The final model reads the total on 328 of 373 real photos (87.9%, against 66.8% for SmolVLM-256M) and gets 95.9% of
+totals and audits right on generated bills like those in training. It was trained with the winner of a fair comparison
+of five methods: SFT, GRPO, PPO, DPO and ORPO.
 
 ![Sample bills](docs/sample_bills.png)
 
@@ -239,6 +240,31 @@ close to the training bills fell from 84.8% to 82.6%.
 
 All numbers are in `results/real_photos.json` and `results/real_photos_smolvlm.json`, those of the rupee sign in
 `results/rupee_sign.json` and `results/rupee_sign_counts.json`.
+
+## The final model
+
+SFT won the comparison, so the final model is trained with it: 8,000 more steps after the rupee sign (128,000
+examples: 30% real photos, 20% close-ups, 50% generated bills), 2 h 48 min on two T4 GPUs. The rule was set before: use
+it only if it beats its own start on validation. It did, 93.5% against 90.7%.
+
+![Scores of the final model](docs/final_model.png)
+
+| Test set | Before this run | Final model | SmolVLM-256M |
+|---|---|---|---|
+| Familiar bills, totals and audits | 89.9% | **95.9%** | 14.7% |
+| One held-out layout | 67.8% | **81.2%** | |
+| New fonts and column orders | 27.3% | **46.0%** | 7.3% |
+| 13 to 14 items | 13.0% | **20.3%** | 11.3% |
+| 6-digit prices | 10.3% | **20.3%** | 8.7% |
+| **373 real photos, final total** | 81.0% | **87.9%** | 66.8% |
+
+On real photos the gap to SmolVLM is 21.2 points (95% interval 15.6 to 26.3). Most of it comes from SROIE. On the
+30 pharmacy photos SmolVLM is one photo ahead.
+
+**Limits.** One run, one seed. The other methods were not trained this long, so this is not a second comparison.
+Longer bills and longer prices still fail 4 times out of 5. Real photos test reading the total, not auditing.
+
+All numbers are in `results/final_model.json` and `results/final_model_smolvlm.json`.
 
 ## Run
 
