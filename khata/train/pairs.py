@@ -11,6 +11,7 @@ import torch
 import torch.nn.functional as F
 
 from khata.data.collate import pad, prompt_batch
+from khata.eval.checker import parse_answer
 from khata.model.lora import lora_off
 from khata.train.grpo import GRPOTrainer, answer_logprobs
 
@@ -22,6 +23,20 @@ def checked_pairs(rewards, rng):
     rng.shuffle(right)
     rng.shuffle(wrong)
     return list(zip(right, wrong))
+
+
+def open_pairs(texts, rng):
+    """Pairs with different final answers, for a judge who does not know which one is right."""
+    order = list(range(len(texts)))
+    rng.shuffle(order)
+    pairs = []
+    while order:
+        a = order.pop()
+        b = next((j for j in order if parse_answer(texts[j]) != parse_answer(texts[a])), None)
+        if b is not None:
+            order.remove(b)
+            pairs.append((a, b))
+    return pairs
 
 
 class Sampled:

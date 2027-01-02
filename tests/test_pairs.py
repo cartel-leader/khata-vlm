@@ -10,7 +10,7 @@ import torch.nn.functional as F
 from khata.model.backbones import tiny_lm, tiny_vision
 from khata.model.vlm import KhataVLM
 from khata.train.grpo import GRPOTrainer
-from khata.train.pairs import DPO, ORPO, Sampled, checked_pairs, dpo_loss, orpo_loss
+from khata.train.pairs import DPO, ORPO, Sampled, checked_pairs, dpo_loss, open_pairs, orpo_loss
 from tests.test_grpo import CFG, CPU, Colours, Tokenizer, first_letter
 from tests.test_vlm import EOS, SIZE
 
@@ -32,6 +32,15 @@ def test_a_pair_is_always_right_against_wrong():
     assert len(pairs) == 3 and all(rewards[a] == 1 > rewards[b] for a, b in pairs)
     assert len({i for pair in pairs for i in pair}) == 6  # no answer is used twice
     assert checked_pairs([1.0] * 8, random.Random(0)) == checked_pairs([0.1] * 8, random.Random(0)) == []
+
+
+def test_the_judge_only_gets_answers_that_differ():
+    texts = [f"<answer>{x}</answer>" for x in (5, 5, 5, 7, 7, 9)]
+    for seed in range(20):
+        pairs = open_pairs(texts, random.Random(seed))
+        assert pairs and all(texts[a] != texts[b] for a, b in pairs)
+        assert len({i for pair in pairs for i in pair}) == 2 * len(pairs)
+    assert open_pairs(["<answer>5</answer>"] * 8, random.Random(0)) == []
 
 
 def test_dpo_loss_starts_at_log_2_and_falls_when_the_better_answer_gains():

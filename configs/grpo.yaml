@@ -26,7 +26,7 @@ train:
   normalize: true       # divide the advantage by the spread of the group
   critic_lr: 0.001      # ppo
   gae_lambda: 1.0       # ppo: 1 waits for the final reward, 0 trusts the critic's next guess
-  answers: null         # dpo and orpo: answers.jsonl
+  answers: null         # dpo and orpo: answers.jsonl or judged.jsonl
   dpo_beta: 0.1         # how strongly dpo holds on to the starting model
   orpo_lambda: 0.1      # orpo: weight of the comparison next to the copying
   max_grad: 1.0
