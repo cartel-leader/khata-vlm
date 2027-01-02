@@ -1,7 +1,9 @@
 """Improve an SFT model with GRPO, then score it on every test set.
 
 python scripts/train_grpo.py train.init=checkpoints/sft/weights_002250.pt
-train.method=rejection and train.method=gold run the two baselines on the same bills.
+train.method chooses another way to learn from the same bills:
+  gold, rejection   copy the worked solution, or the model's own right answers
+  ppo               learn from the same score as GRPO, with a critic
 Any setting in configs/grpo.yaml can be changed with key=value.
 """
 import json
@@ -19,8 +21,9 @@ from khata.model.lora import merge_lora
 from khata.model.vlm import build_model
 from khata.train.baselines import Gold, Rejection
 from khata.train.grpo import GRPOTrainer, Questions
+from khata.train.ppo import PPOTrainer
 
-TRAINERS = {"grpo": GRPOTrainer, "rejection": Rejection, "gold": Gold}
+TRAINERS = {"grpo": GRPOTrainer, "ppo": PPOTrainer, "rejection": Rejection, "gold": Gold}
 ROOT = Path(os.environ.get("KHATA_ROOT", Path(__file__).resolve().parent.parent))
 
 

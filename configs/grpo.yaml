@@ -7,7 +7,7 @@ model:
   shuffle: 2
 
 train:
-  method: grpo          # or rejection (copy your own right answers) or gold (copy the solution)
+  method: grpo          # ppo, gold or rejection. See scripts/train_grpo.py
   init: null            # weights to start from. ** in the path searches all folders
   # With sums only, the model forgot how to look up a single item. See results/grpo_first_run.json.
   kinds: [compute, audit, compute, audit, find]
@@ -24,6 +24,8 @@ train:
   clip: 0.2
   beta: 0.04            # strength of the pull towards the starting model
   normalize: true       # divide the advantage by the spread of the group
+  critic_lr: 0.001      # ppo
+  gae_lambda: 1.0       # ppo: 1 waits for the final reward, 0 trusts the critic's next guess
   max_grad: 1.0
   workers: 2
   max_steps: 150

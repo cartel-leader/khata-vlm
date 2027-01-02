@@ -41,8 +41,10 @@ def advantages(rewards, normalize=True):
 
 
 def grpo_loss(logp, old_logp, ref_logp, advantage, mask, clip=0.2, beta=0.04):
-    """Loss of each answer. The log-probabilities are (answers, tokens), advantage is (answers,)."""
-    advantage = advantage[:, None]
+    """Loss of each answer. The log-probabilities are (answers, tokens). The advantage is one number
+    per answer in GRPO, and one per token in PPO."""
+    if advantage.dim() == 1:
+        advantage = advantage[:, None]
     # How much more likely is this token now than when it was sampled?
     ratio = (logp - old_logp).exp()
     # Beyond 1 +- clip there is nothing more to gain, so one batch cannot move the model too far.
@@ -59,8 +61,11 @@ def answer_mask(tokens, eos_id):
     return (ended.cumsum(1) - ended.int() == 0).long()
 
 
-def answer_logprobs(model, prompt, features, tokens, mask, temperature=1.0):
-    """Log-probability of every answer token, in one pass over prompt and answer."""
+def answer_logprobs(model, prompt, features, tokens, mask, temperature=1.0, states=False):
+    """Log-probability of every answer token, in one pass over prompt and answer.
+
+    states=True also returns what the model knew before it chose each token: (answers, tokens, width).
+    """
     embeds = torch.cat([model.embed(prompt["input_ids"], features),
                         model.lm.get_input_embeddings()(tokens)], dim=1)
     attention = torch.cat([prompt["attention_mask"], mask], dim=1)
@@ -71,7 +76,7 @@ def answer_logprobs(model, prompt, features, tokens, mask, temperature=1.0):
     logp = (model.lm.lm_head(hidden[keep]).float() / temperature).log_softmax(-1)
     out = logp.new_zeros(tokens.shape)
     out[keep] = logp.gather(1, tokens[keep][:, None]).squeeze(1)
-    return out
+    return (out, hidden.detach().float()) if states else out
 
 
 class GRPOTrainer:
